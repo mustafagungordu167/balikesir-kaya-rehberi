@@ -279,6 +279,12 @@ function sayfaRota(sektorId, sira) {
         <div><dt>Rehberde</dt><dd>${esc(r.sayfa)}. sayfa</dd></div>
       </dl>
     </div>
+    ${r.topo ? `<section class="topo-yer" aria-labelledby="topo-baslik">
+      <h2 class="bolum-baslik" id="topo-baslik">Topo'da yeri</h2>
+      <div class="topo-yakin"><div class="topo-ic"><img src="${s.topo_resim}" alt="${esc(s.ad)} topo'su, ${esc(r.no)} numara işaretli"><span class="topo-halka" aria-hidden="true"></span></div></div>
+      <div class="topo-alt"><span>Rehberin topo'sunda <b>${esc(r.no)}</b> numara</span>
+        <button type="button" class="buyut" data-foto="${s.topo_resim}" data-alt="${esc(s.ad)} topo'su">Tamamını gör</button></div>
+    </section>` : ""}
     <section class="defter" aria-labelledby="defter-baslik">
       <h2 id="defter-baslik">Defterim <span class="kaydedildi" id="kaydedildi" aria-live="polite"></span></h2>
       ${stilSatiri("toprope", "Top-rope", [["temiz", "Temiz"], ["flash", "Flash"], ["onsight", "Onsight"]])}
@@ -289,6 +295,7 @@ function sayfaRota(sektorId, sira) {
       <button type="button" class="sil" id="sil" ${kayitAl(r.id) ? "" : "hidden"}>Bu rotanın kaydını sil</button>
     </section>`;
 
+  if (r.topo) topoKonumla(r.topo);
   const yaz = (mesaj = "Kaydedildi") => {
     if (kayitYaz(r.id, k)) { $("#kaydedildi").textContent = mesaj; $("#sil").hidden = !kayitAl(r.id); }
   };
@@ -518,6 +525,30 @@ function sayfaResimler(baslik, resimler, geri = "#/") {
   aktifSayfa = "resim";
   document.title = baslik + " · Balıkesir Kaya Tırmanış Rehberi";
   ekran.innerHTML = `${bar(geri, "Rehber", baslik)}<div class="fotolar">${resimler.map(([s, a]) => fotoDugmesi(s, a)).join("")}</div>`;
+}
+
+// Rota sayfasındaki topo: fotoğraf büyütülür, rotanın numara dairesi ortaya gelir ve halkayla işaretlenir
+const TOPO_BUYUTME = 2.4;
+let topoYerlestir = null;
+addEventListener("resize", () => topoYerlestir?.());
+function topoKonumla([x, y, c]) {
+  const kap = $(".topo-yakin"), ic = $(".topo-ic", kap), img = $("img", ic), halka = $(".topo-halka", ic);
+  const yerlestir = () => {
+    if (!img.naturalWidth || !kap.isConnected) return;
+    const W = kap.clientWidth, H = kap.clientHeight, oran = img.naturalHeight / img.naturalWidth;
+    // küçük daireli topolarda daha çok yakınlaştır: numara dairesi en az ~26 piksel görünsün
+    const buyutme = Math.min(4.5, Math.max(TOPO_BUYUTME, 26 / (c / 100 * W * oran)));
+    const iw = W * buyutme, ih = iw * oran;
+    // rota daireden yukarı çıkar: daire kutunun alt kısmına, çizgi üstte görünsün
+    let sol = W / 2 - x / 100 * iw, ust = H * 0.7 - y / 100 * ih;
+    sol = Math.min(0, Math.max(W - iw, sol)); ust = Math.min(0, Math.max(H - ih, ust));
+    ic.style.width = iw + "px"; ic.style.height = ih + "px";
+    ic.style.transform = `translate(${sol}px, ${ust}px)`;
+    const cap = Math.max(36, c / 100 * ih * 1.7);
+    Object.assign(halka.style, { left: x + "%", top: y + "%", width: cap + "px", height: cap + "px" });
+  };
+  img.complete ? yerlestir() : img.addEventListener("load", yerlestir, { once: true });
+  topoYerlestir = yerlestir;
 }
 
 function sayfaHikayeler() {

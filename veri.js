@@ -25,7 +25,12 @@ const BOLGELER = [
       "bolt": "6",
       "acan": "Kemal Turan",
       "yil": "2018",
-      "sayfa": "6"
+      "sayfa": "6",
+      "topo": [
+       11.04,
+       81.95,
+       2.12
+      ]
      },
      {
       "no": "2",
@@ -36,7 +41,12 @@ const BOLGELER = [
       "bolt": "6",
       "acan": "Kemal Turan",
       "yil": "2018",
-      "sayfa": "6"
+      "sayfa": "6",
+      "topo": [
+       12.39,
+       81.95,
+       2.12
+      ]
      },
      {
       "no": "3",
@@ -47,7 +57,12 @@ const BOLGELER = [
       "bolt": "6",
       "acan": "Serhat Alkıvılcım",
       "yil": "2009",
-      "sayfa": "6"
+      "sayfa": "6",
+      "topo": [
+       14.1,
+       83.12,
+       1.95
+      ]
      },
      {
       "no": "4",
@@ -58,7 +73,12 @@ const BOLGELER = [
       "bolt": "6",
       "acan": "Kemal Turan",
       "yil": "2018",
-      "sayfa": "6"
+      "sayfa": "6",
+      "topo": [
+       15.45,
+       83.12,
+       1.95
+      ]
      },
      {
       "no": "5",
@@ -69,7 +89,12 @@ const BOLGELER = [
       "bolt": "6",
       "acan": "Kemal Turan",
       "yil": "2018",
-      "sayfa": "6"
+      "sayfa": "6",
+      "topo": [
+       17.0,
+       85.78,
+       1.89
+      ]
      },
      {
       "no": "6",
@@ -80,7 +105,12 @@ const BOLGELER = [
       "bolt": "6",
       "acan": "Kemal Turan",
       "yil": "2018",
-      "sayfa": "6"
+      "sayfa": "6",
+      "topo": [
+       19.46,
+       87.1,
+       1.89
+      ]
      },
      {
       "no": "7",
@@ -91,7 +121,12 @@ const BOLGELER = [
       "bolt": "7",
       "acan": "Kemal Turan",
       "yil": "2018",
-      "sayfa": "6"
+      "sayfa": "6",
+      "topo": [
+       22.44,
+       87.73,
+       1.89
+      ]
      },
      {
       "no": "8",
@@ -102,7 +137,12 @@ const BOLGELER = [
       "bolt": "6",
       "acan": "Serhat Alkıvılcım",
       "yil": "2000",
-      "sayfa": "6"
+      "sayfa": "6",
+      "topo": [
+       26.23,
+       88.99,
+       1.89
+      ]
      },
      {
       "no": "9",
@@ -113,7 +153,12 @@ const BOLGELER = [
       "bolt": "5",
       "acan": "Serhat Alkıvılcım",
       "yil": "2002",
-      "sayfa": "6"
+      "sayfa": "6",
+      "topo": [
+       31.11,
+       89.96,
+       1.89
+      ]
      },
      {
       "no": "10",
@@ -124,7 +169,12 @@ const BOLGELER = [
       "bolt": "6",
       "acan": "Kemal Turan",
       "yil": "2017",
-      "sayfa": "6"
+      "sayfa": "6",
+      "topo": [
+       35.62,
+       88.7,
+       1.89
+      ]
      },
      {
       "no": "11",
@@ -135,7 +185,12 @@ const BOLGELER = [
       "bolt": "7",
       "acan": "Kemal Turan",
       "yil": "2018",
-      "sayfa": "6"
+      "sayfa": "6",
+      "topo": [
+       38.61,
+       87.56,
+       1.89
+      ]
      },
      {
       "no": "12",
@@ -146,7 +201,12 @@ const BOLGELER = [
       "bolt": "8",
       "acan": "Kemal Turan",
       "yil": "2017",
-      "sayfa": "6"
+      "sayfa": "6",
+      "topo": [
+       42.12,
+       87.39,
+       1.89
+      ]
      },
      {
       "no": "13",
@@ -157,7 +217,12 @@ const BOLGELER = [
       "bolt": "8",
       "acan": "Serhat Alkıvılcım",
       "yil": "2011",
-      "sayfa": "6"
+      "sayfa": "6",
+      "topo": [
+       45.83,
+       87.73,
+       1.89
+      ]
      },
      {
       "no": "14",
@@ -168,7 +233,12 @@ const BOLGELER = [
       "bolt": "8",
       "acan": "Kemal Turan",
       "yil": "2017",
-      "sayfa": "6"
+      "sayfa": "6",
+      "topo": [
+       49.7,
+       85.96,
+       1.89
+      ]
      },
      {
       "no": "15",
@@ -179,7 +249,12 @@ const BOLGELER = [
       "bolt": "7",
       "acan": "Serhat Alkıvılcım",
       "yil": "2001",
-      "sayfa": "6"
+      "sayfa": "6",
+      "topo": [
+       51.43,
+       82.07,
+       1.89
+      ]
      },
      {
       "no": "16",
@@ -190,7 +265,12 @@ const BOLGELER = [
       "bolt": "10",
       "acan": "Kemal Turan",
       "yil": "2018",
-      "sayfa": "6"
+      "sayfa": "6",
+      "topo": [
+       54.46,
+       87.39,
+       1.89
+      ]
      },
      {
       "no": "17",
@@ -201,7 +281,12 @@ const BOLGELER = [
       "bolt": "10",
       "acan": "Serhat Alkıvılcım",
       "yil": "2017",
-      "sayfa": "6"
+      "sayfa": "6",
+      "topo": [
+       59.5,
+       89.96,
+       1.89
+      ]
      },
      {
       "no": "18",
@@ -212,7 +297,12 @@ const BOLGELER = [
       "bolt": "10",
       "acan": "Kemal Turan",
       "yil": "2017",
-      "sayfa": "6"
+      "sayfa": "6",
+      "topo": [
+       64.7,
+       87.1,
+       1.89
+      ]
      },
      {
       "no": "19",
@@ -223,7 +313,12 @@ const BOLGELER = [
       "bolt": "5",
       "acan": "Kemal Turan",
       "yil": "2019",
-      "sayfa": "6"
+      "sayfa": "6",
+      "topo": [
+       72.61,
+       91.05,
+       1.89
+      ]
      },
      {
       "no": "20",
@@ -234,7 +329,12 @@ const BOLGELER = [
       "bolt": "7",
       "acan": "Serhat Alkıvılcım",
       "yil": "2000",
-      "sayfa": "6"
+      "sayfa": "6",
+      "topo": [
+       73.97,
+       91.05,
+       1.89
+      ]
      },
      {
       "no": "21",
@@ -245,9 +345,15 @@ const BOLGELER = [
       "bolt": "7",
       "acan": "Serhat Alkıvılcım",
       "yil": "2014",
-      "sayfa": "6"
+      "sayfa": "6",
+      "topo": [
+       75.33,
+       91.05,
+       1.89
+      ]
      }
-    ]
+    ],
+    "topo_resim": "img/s05.jpg"
    },
    {
     "id": "hosmerim-sag",
@@ -265,7 +371,12 @@ const BOLGELER = [
       "bolt": "11",
       "acan": "Kemal Turan",
       "yil": "2017",
-      "sayfa": "8"
+      "sayfa": "8",
+      "topo": [
+       24.74,
+       90.59,
+       1.89
+      ]
      },
      {
       "no": "2",
@@ -276,7 +387,12 @@ const BOLGELER = [
       "bolt": "11",
       "acan": "Kemal Turan",
       "yil": "2018",
-      "sayfa": "8"
+      "sayfa": "8",
+      "topo": [
+       30.95,
+       88.3,
+       1.89
+      ]
      },
      {
       "no": "3",
@@ -287,7 +403,12 @@ const BOLGELER = [
       "bolt": "6",
       "acan": "Serhat Alkıvılcım",
       "yil": "2018",
-      "sayfa": "8"
+      "sayfa": "8",
+      "topo": [
+       33.41,
+       86.36,
+       1.89
+      ]
      },
      {
       "no": "4",
@@ -298,7 +419,12 @@ const BOLGELER = [
       "bolt": "10",
       "acan": "Kemal Turan",
       "yil": "2018",
-      "sayfa": "8"
+      "sayfa": "8",
+      "topo": [
+       36.35,
+       82.24,
+       1.89
+      ]
      },
      {
       "no": "5",
@@ -309,7 +435,12 @@ const BOLGELER = [
       "bolt": "10",
       "acan": "Kemal Turan",
       "yil": "2018",
-      "sayfa": "8"
+      "sayfa": "8",
+      "topo": [
+       39.05,
+       84.07,
+       1.89
+      ]
      },
      {
       "no": "6",
@@ -320,7 +451,12 @@ const BOLGELER = [
       "bolt": "9",
       "acan": "Kemal Turan",
       "yil": "2018",
-      "sayfa": "8"
+      "sayfa": "8",
+      "topo": [
+       45.26,
+       82.92,
+       1.89
+      ]
      },
      {
       "no": "7",
@@ -331,7 +467,12 @@ const BOLGELER = [
       "bolt": "8",
       "acan": "Kemal Turan",
       "yil": "2018",
-      "sayfa": "8"
+      "sayfa": "8",
+      "topo": [
+       52.96,
+       75.03,
+       1.89
+      ]
      },
      {
       "no": "8",
@@ -342,7 +483,12 @@ const BOLGELER = [
       "bolt": "12",
       "acan": "Kemal Turan",
       "yil": "2017",
-      "sayfa": "8"
+      "sayfa": "8",
+      "topo": [
+       58.04,
+       77.09,
+       1.89
+      ]
      },
      {
       "no": "9",
@@ -353,7 +499,12 @@ const BOLGELER = [
       "bolt": "11",
       "acan": "Kemal Turan",
       "yil": "2017",
-      "sayfa": "8"
+      "sayfa": "8",
+      "topo": [
+       58.08,
+       61.58,
+       1.89
+      ]
      },
      {
       "no": "10",
@@ -366,7 +517,8 @@ const BOLGELER = [
       "yil": "2017",
       "sayfa": "8"
      }
-    ]
+    ],
+    "topo_resim": "img/s07.jpg"
    },
    {
     "id": "kurtdereli",
@@ -384,7 +536,12 @@ const BOLGELER = [
       "bolt": "6",
       "acan": "Serhat Alkıvılcım",
       "yil": "2010",
-      "sayfa": "10"
+      "sayfa": "10",
+      "topo": [
+       34.9,
+       89.73,
+       4.52
+      ]
      },
      {
       "no": "2",
@@ -395,7 +552,12 @@ const BOLGELER = [
       "bolt": "9",
       "acan": "Serhat Alkıvılcım",
       "yil": "2006",
-      "sayfa": "10"
+      "sayfa": "10",
+      "topo": [
+       39.07,
+       88.73,
+       4.92
+      ]
      },
      {
       "no": "3",
@@ -406,7 +568,12 @@ const BOLGELER = [
       "bolt": "7",
       "acan": "Serhat Alkıvılcım",
       "yil": "2013",
-      "sayfa": "10"
+      "sayfa": "10",
+      "topo": [
+       50.04,
+       75.29,
+       4.92
+      ]
      },
      {
       "no": "4",
@@ -417,7 +584,12 @@ const BOLGELER = [
       "bolt": "9",
       "acan": "Serhat Alkıvılcım / M.Oğuz Kağanoğlu",
       "yil": "2012",
-      "sayfa": "10"
+      "sayfa": "10",
+      "topo": [
+       53.77,
+       62.59,
+       4.92
+      ]
      },
      {
       "no": "5",
@@ -428,7 +600,12 @@ const BOLGELER = [
       "bolt": "9",
       "acan": "Serhat Alkıvılcım",
       "yil": "2012",
-      "sayfa": "10"
+      "sayfa": "10",
+      "topo": [
+       57.14,
+       58.55,
+       4.86
+      ]
      },
      {
       "no": "6",
@@ -439,7 +616,12 @@ const BOLGELER = [
       "bolt": "6",
       "acan": "Serhat Alkıvılcım",
       "yil": "2006",
-      "sayfa": "10"
+      "sayfa": "10",
+      "topo": [
+       64.15,
+       61.24,
+       4.86
+      ]
      },
      {
       "no": "7",
@@ -450,7 +632,12 @@ const BOLGELER = [
       "bolt": "5",
       "acan": "Serhat Alkıvılcım",
       "yil": "2018",
-      "sayfa": "10"
+      "sayfa": "10",
+      "topo": [
+       68.12,
+       60.93,
+       4.92
+      ]
      },
      {
       "no": "8",
@@ -461,7 +648,12 @@ const BOLGELER = [
       "bolt": "6",
       "acan": "Serhat Alkıvılcım",
       "yil": "2006",
-      "sayfa": "10"
+      "sayfa": "10",
+      "topo": [
+       79.64,
+       55.95,
+       4.92
+      ]
      },
      {
       "no": "9",
@@ -472,9 +664,15 @@ const BOLGELER = [
       "bolt": "5",
       "acan": "Serhat Alkıvılcım",
       "yil": "2018",
-      "sayfa": "10"
+      "sayfa": "10",
+      "topo": [
+       83.39,
+       53.26,
+       4.92
+      ]
      }
-    ]
+    ],
+    "topo_resim": "img/s09.jpg"
    },
    {
     "id": "loca",
@@ -1037,7 +1235,12 @@ const BOLGELER = [
       "bolt": "8",
       "acan": "Barış Yıldırım",
       "yil": "2018",
-      "sayfa": "16"
+      "sayfa": "16",
+      "topo": [
+       16.17,
+       64.16,
+       2.35
+      ]
      },
      {
       "no": "2",
@@ -1048,7 +1251,12 @@ const BOLGELER = [
       "bolt": "9",
       "acan": "Serhat Alkıvılcım",
       "yil": "2016",
-      "sayfa": "16"
+      "sayfa": "16",
+      "topo": [
+       19.58,
+       65.07,
+       2.35
+      ]
      },
      {
       "no": "3",
@@ -1059,7 +1267,12 @@ const BOLGELER = [
       "bolt": "12",
       "acan": "Serhat Alkıvılcım",
       "yil": "2005",
-      "sayfa": "16"
+      "sayfa": "16",
+      "topo": [
+       29.31,
+       69.31,
+       2.35
+      ]
      },
      {
       "no": "4",
@@ -1070,7 +1283,12 @@ const BOLGELER = [
       "bolt": "10",
       "acan": "Serhat Alkıvılcım",
       "yil": "2005",
-      "sayfa": "16"
+      "sayfa": "16",
+      "topo": [
+       31.09,
+       69.31,
+       2.35
+      ]
      },
      {
       "no": "5",
@@ -1081,7 +1299,12 @@ const BOLGELER = [
       "bolt": "12",
       "acan": "Serhat Alkıvılcım",
       "yil": "2013",
-      "sayfa": "16"
+      "sayfa": "16",
+      "topo": [
+       36.15,
+       69.91,
+       2.4
+      ]
      },
      {
       "no": "6",
@@ -1092,7 +1315,12 @@ const BOLGELER = [
       "bolt": "7",
       "acan": "Serhat Alkıvılcım",
       "yil": "2016",
-      "sayfa": "16"
+      "sayfa": "16",
+      "topo": [
+       40.26,
+       64.62,
+       2.35
+      ]
      },
      {
       "no": "7",
@@ -1103,7 +1331,12 @@ const BOLGELER = [
       "bolt": "11",
       "acan": "Serhat Alkıvılcım",
       "yil": "2016",
-      "sayfa": "16"
+      "sayfa": "16",
+      "topo": [
+       42.26,
+       63.19,
+       2.35
+      ]
      },
      {
       "no": "8",
@@ -1114,7 +1347,12 @@ const BOLGELER = [
       "bolt": "17",
       "acan": "Serhat Alkıvılcım",
       "yil": "2021",
-      "sayfa": "16"
+      "sayfa": "16",
+      "topo": [
+       44.66,
+       65.47,
+       2.48
+      ]
      },
      {
       "no": "9",
@@ -1125,7 +1363,12 @@ const BOLGELER = [
       "bolt": "18",
       "acan": "Serhat Alkıvılcım/Doğan Palut",
       "yil": "2017",
-      "sayfa": "16"
+      "sayfa": "16",
+      "topo": [
+       46.1,
+       65.58,
+       2.48
+      ]
      },
      {
       "no": "10",
@@ -1136,7 +1379,12 @@ const BOLGELER = [
       "bolt": "10",
       "acan": "Serhat Alkıvılcım",
       "yil": "2017",
-      "sayfa": "16"
+      "sayfa": "16",
+      "topo": [
+       46.55,
+       63.47,
+       2.48
+      ]
      },
      {
       "no": "11",
@@ -1147,7 +1395,12 @@ const BOLGELER = [
       "bolt": "9",
       "acan": "Serhat Alkıvılcım",
       "yil": "2017",
-      "sayfa": "16"
+      "sayfa": "16",
+      "topo": [
+       53.87,
+       69.31,
+       2.46
+      ]
      },
      {
       "no": "12",
@@ -1158,7 +1411,12 @@ const BOLGELER = [
       "bolt": "16",
       "acan": "Serhat Alkıvılcım",
       "yil": "2010",
-      "sayfa": "16"
+      "sayfa": "16",
+      "topo": [
+       56.96,
+       69.25,
+       2.57
+      ]
      },
      {
       "no": "13",
@@ -1169,7 +1427,12 @@ const BOLGELER = [
       "bolt": "8",
       "acan": "Serhat Alkıvılcım",
       "yil": "2019",
-      "sayfa": "16"
+      "sayfa": "16",
+      "topo": [
+       59.17,
+       62.9,
+       2.69
+      ]
      },
      {
       "no": "14",
@@ -1180,7 +1443,12 @@ const BOLGELER = [
       "bolt": "10",
       "acan": "Serhat Alkıvılcım",
       "yil": "2016",
-      "sayfa": "16"
+      "sayfa": "16",
+      "topo": [
+       67.52,
+       62.13,
+       2.86
+      ]
      },
      {
       "no": "14",
@@ -1193,7 +1461,8 @@ const BOLGELER = [
       "yil": "2018",
       "sayfa": "16"
      }
-    ]
+    ],
+    "topo_resim": "img/s15.jpg"
    },
    {
     "id": "balikesir-kuzusu",
@@ -1212,7 +1481,12 @@ const BOLGELER = [
       "bolt": "10",
       "acan": "Serhat Alkıvılcım",
       "yil": "2021",
-      "sayfa": "18"
+      "sayfa": "18",
+      "topo": [
+       42.46,
+       57.47,
+       1.77
+      ]
      },
      {
       "no": "2",
@@ -1223,9 +1497,15 @@ const BOLGELER = [
       "bolt": "",
       "acan": "Serhat Alkıvılcım",
       "yil": "2021",
-      "sayfa": "18"
+      "sayfa": "18",
+      "topo": [
+       37.84,
+       56.41,
+       1.83
+      ]
      }
-    ]
+    ],
+    "topo_resim": "img/s17.jpg"
    },
    {
     "id": "selale",
@@ -1244,7 +1524,12 @@ const BOLGELER = [
       "bolt": "9",
       "acan": "Serhat Alkıvılcım",
       "yil": "2017",
-      "sayfa": "18"
+      "sayfa": "18",
+      "topo": [
+       60.16,
+       50.65,
+       1.73
+      ]
      },
      {
       "no": "2",
@@ -1255,7 +1540,12 @@ const BOLGELER = [
       "bolt": "7",
       "acan": "Serhat Alkıvılcım",
       "yil": "2018",
-      "sayfa": "18"
+      "sayfa": "18",
+      "topo": [
+       61.34,
+       50.65,
+       1.73
+      ]
      },
      {
       "no": "3",
@@ -1266,7 +1556,12 @@ const BOLGELER = [
       "bolt": "6",
       "acan": "Serhat Alkıvılcım",
       "yil": "2018",
-      "sayfa": "18"
+      "sayfa": "18",
+      "topo": [
+       62.98,
+       50.22,
+       1.73
+      ]
      },
      {
       "no": "4",
@@ -1277,7 +1572,12 @@ const BOLGELER = [
       "bolt": "8",
       "acan": "Serhat Alkıvılcım",
       "yil": "2015",
-      "sayfa": "18"
+      "sayfa": "18",
+      "topo": [
+       62.75,
+       44.79,
+       1.73
+      ]
      },
      {
       "no": "5",
@@ -1288,9 +1588,15 @@ const BOLGELER = [
       "bolt": "8",
       "acan": "Serhat Alkıvılcım",
       "yil": "2015",
-      "sayfa": "18"
+      "sayfa": "18",
+      "topo": [
+       66.53,
+       45.22,
+       1.73
+      ]
      }
-    ]
+    ],
+    "topo_resim": "img/s17.jpg"
    },
    {
     "id": "tonguc",

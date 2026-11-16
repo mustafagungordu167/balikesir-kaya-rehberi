@@ -180,6 +180,18 @@ img { max-width: 100%; display: block; }
 .ipucu b { color: var(--vurgu); }
 .ipucu .kapat { justify-self: start; text-decoration: underline; color: var(--soluk); min-height: 40px; }
 
+/* Rota sayfası: topo'da yeri */
+.topo-yer { margin-bottom: 14px; }
+.topo-yer .bolum-baslik { margin-top: 0; }
+.topo-yakin { position: relative; height: 240px; margin: 0 12px; overflow: hidden; border-radius: var(--radius); background: #fff; }
+.topo-ic { position: absolute; left: 0; top: 0; }
+.topo-ic img { width: 100%; height: 100%; max-width: none; }
+.topo-halka { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; border: 4px solid #F2C230; box-shadow: 0 0 0 3px rgba(0,0,0,.7), 0 0 0 0 rgba(242,194,48,.6); animation: halka-nabiz 1.6s ease-out infinite; pointer-events: none; }
+@keyframes halka-nabiz { 0% { box-shadow: 0 0 0 3px rgba(0,0,0,.7), 0 0 0 0 rgba(242,194,48,.7); } 100% { box-shadow: 0 0 0 3px rgba(0,0,0,.7), 0 0 0 18px rgba(242,194,48,0); } }
+@media (prefers-reduced-motion: reduce) { .topo-halka { animation: none; } }
+.topo-alt { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 16px 0 20px; font-size: 14px; color: var(--soluk); }
+.topo-alt b { color: var(--vurgu); font-size: 16px; }
+
 /* Defterim B: sayılar, piramit, bölgeler, sekmeli liste */
 .sayilar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 20px; }
 .sayilar div { background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: var(--radius-kucuk); padding: 10px 12px; min-width: 0; }
