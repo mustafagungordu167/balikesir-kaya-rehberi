@@ -46,14 +46,15 @@
       <button type="button" role="radio" data-kp-tur="toprope">Top-rope</button>
       <button type="button" role="radio" data-kp-tur="lider">Lider</button>
     </div>
-    <div class="kp-dort" role="group" aria-label="Sonuç (dokununca kaydedilir)">
-      <button type="button" data-kp-stil="dusme">Düşerek</button>
-      <button type="button" data-kp-stil="temiz">Temiz</button>
-      <button type="button" data-kp-stil="flash">Flash</button>
-      <button type="button" data-kp-stil="onsight">Onsight</button>
+    <div class="kp-dort" role="radiogroup" aria-label="Sonuç">
+      <button type="button" role="radio" data-kp-stil="dusme">Düşerek</button>
+      <button type="button" role="radio" data-kp-stil="temiz">Temiz</button>
+      <button type="button" role="radio" data-kp-stil="flash">Flash</button>
+      <button type="button" role="radio" data-kp-stil="onsight">Onsight</button>
     </div>
     <div class="kp-tarih"><span id="kp-tarih-yazi">Tarih: bugün</span><button type="button" id="kp-tarih-degistir">Değiştir</button>
       <input type="date" id="kp-tarih" hidden aria-label="Tarih"></div>
+    <button type="button" class="kp-kaydet" id="kp-kaydet" disabled>Nasıl çıktığını seç</button>
   </div>
 </div>
 <div id="bildiri" class="bildiri" role="status" aria-live="polite"></div>

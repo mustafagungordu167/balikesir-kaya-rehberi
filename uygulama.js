@@ -174,21 +174,15 @@ const filtreler = {}; // sektör id -> filtre
 
 function sayfaAna() {
   aktifSayfa = "ana";
-  const kayitlar = TUM_ROTALAR.map(r => [r, kayitAl(r.id)]);
-  const tamam = kayitlar.filter(([, k]) => tamamlandi(k));
-  const enZor = tamam.map(([r]) => r).filter(r => deger(r.fr) !== null).sort((a, b) => deger(b.fr) - deger(a.fr))[0];
-  const ozet = tamam.length
-    ? `<b>${tamam.length}</b> rota tamamladın <span class="sag">${enZor ? "en zor " + esc(dereceYazi(enZor)) : ""}</span>`
-    : `<span class="sag" style="margin-left:0">${TUM_ROTALAR.length} rota, ${SEKTORLER.length} sektör</span>`;
   document.title = "Balıkesir Kaya Tırmanış Rehberi";
   ekran.innerHTML = `
     <header class="ust"><h1 class="logo">Balıkesir<br>Kaya Tırmanış<br>Rehberi</h1><p class="alt">2026</p></header>
     <label class="arama">${IKON.ara}<span class="gizli">Ara</span><input type="search" id="ara" placeholder="Rota ya da sektör ara" value="${esc(aramaMetni)}" autocomplete="off" enterkeyhint="search"></label>
     <div id="ana-icerik"></div>`;
-  anaIcerik(ozet);
-  $("#ara").addEventListener("input", e => { aramaMetni = e.target.value; anaIcerik(ozet); });
+  anaIcerik();
+  $("#ara").addEventListener("input", e => { aramaMetni = e.target.value; anaIcerik(); });
 }
-function anaIcerik(ozet) {
+function anaIcerik() {
   const kap = $("#ana-icerik");
   const q = kucuk(aramaMetni.trim());
   if (q) {
@@ -201,7 +195,6 @@ function anaIcerik(ozet) {
     return;
   }
   kap.innerHTML = `
-    <div class="ozet">${ozet}</div>
     ${kurulumIpucu()}
     <section class="pdf" aria-labelledby="pdf-baslik">
       <div class="pdf-ikon" aria-hidden="true">PDF</div>
@@ -376,11 +369,16 @@ const stilAdi = (tur, stil) => stil === "dusme" ? "Düşerek" : stil === "temiz"
 
 /* ---------- "Nasıl tırmandın?" penceresi: şekil seçili gelir, sonuca dokununca kaydedilir ---------- */
 const kp = $("#kayit-pencere");
-let kpTur = "lider", kpKaydet = null, kpOdak = null;
+let kpTur = "lider", kpStil = "", kpKaydet = null, kpOdak = null;
 try { kpTur = localStorage.getItem("kaya-son-tur") || "lider"; } catch {}
 function kpTazele() {
   $$("[data-kp-tur]", kp).forEach(b => b.setAttribute("aria-checked", String(b.dataset.kpTur === kpTur)));
+  $$("[data-kp-stil]", kp).forEach(b => b.setAttribute("aria-checked", String(b.dataset.kpStil === kpStil)));
   $("[data-kp-stil='temiz']", kp).textContent = kpTur === "lider" ? "Redpoint" : "Temiz";
+  // onay düğmesi: sonuç seçilmeden kapalı; seçilince ne kaydedileceğini yazar
+  const kaydet = $("#kp-kaydet");
+  kaydet.disabled = !kpStil;
+  kaydet.textContent = kpStil ? `Kaydet: ${kpTur === "lider" ? "Lider" : "Top-rope"} · ${stilAdi(kpTur, kpStil)}` : "Nasıl çıktığını seç";
 }
 function kayitPenceresiAc(r, kaydet) {
   kpKaydet = kaydet; kpOdak = document.activeElement;
@@ -388,6 +386,7 @@ function kayitPenceresiAc(r, kaydet) {
   const tarih = $("#kp-tarih");
   tarih.value = bugun(); tarih.max = bugun(); tarih.hidden = true;
   $("#kp-tarih-yazi").textContent = "Tarih: bugün"; $("#kp-tarih-degistir").hidden = false;
+  kpStil = "";
   kpTazele();
   kp.hidden = false; document.body.style.overflow = "hidden";
   history.pushState({ kayit: true }, "");
@@ -403,12 +402,14 @@ $$("[data-kp-tur]", kp).forEach(b => b.onclick = () => {
   kpTur = b.dataset.kpTur; try { localStorage.setItem("kaya-son-tur", kpTur); } catch {}
   kpTazele();
 });
-$$("[data-kp-stil]", kp).forEach(b => b.onclick = () => {
-  const giris = { tarih: $("#kp-tarih").value || bugun(), tur: kpTur, stil: b.dataset.kpStil };
+$$("[data-kp-stil]", kp).forEach(b => b.onclick = () => { kpStil = b.dataset.kpStil; kpTazele(); });
+$("#kp-kaydet").onclick = () => {
+  if (!kpStil) return;
+  const giris = { tarih: $("#kp-tarih").value || bugun(), tur: kpTur, stil: kpStil };
   const kaydet = kpKaydet;
   kayitPenceresiKapat();
   kaydet?.(giris);
-});
+};
 $("#kp-tarih-degistir").onclick = () => {
   $("#kp-tarih").hidden = false; $("#kp-tarih-degistir").hidden = true; $("#kp-tarih-yazi").textContent = "Tarih:";
   $("#kp-tarih").focus();
