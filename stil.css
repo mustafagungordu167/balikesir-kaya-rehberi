@@ -261,4 +261,9 @@ img { max-width: 100%; display: block; }
 .bildiri { position: fixed; left: 50%; bottom: calc(86px + var(--alt-bosluk)); transform: translateX(-50%) translateY(20px); background: var(--murekkep); color: var(--zemin); padding: 10px 16px; border-radius: 99px; font-weight: 600; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 60; max-width: calc(100% - 32px); }
 .bildiri.goster { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+/* Yeni sürüm şeridi: sadece güncelleme indiğinde görünür */
+.guncelleme { position: fixed; z-index: 40; left: 12px; right: 12px; bottom: calc(80px + var(--alt-bosluk)); max-width: 536px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 16px; background: var(--murekkep); color: var(--zemin); border-radius: 16px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+.guncelleme[hidden] { display: none; }
+.guncelleme button { min-height: 44px; padding: 0 18px; border-radius: 12px; background: var(--vurgu); color: var(--vurgu-ust); font-weight: 800; }
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

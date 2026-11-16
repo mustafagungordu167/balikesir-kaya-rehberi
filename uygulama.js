@@ -635,5 +635,13 @@ function bildir(m) {
 oncekiHash = location.hash;
 goster();
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  // Açılışta zaten bir sürüm çalışıyorsa, sonradan devreye giren her yeni sürüm = güncelleme.
+  // İlk kurulumda (önceden sürüm yokken) şerit çıkmaz.
+  const oncedenVardi = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (oncedenVardi) $("#guncelleme").hidden = false; });
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js").then(kayit => {
+    // Telefonlar uygulamayı arka planda bekletir; öne gelince yeni sürüm var mı diye bakılır
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") kayit.update().catch(() => {}); });
+  }).catch(() => {}));
+  $("#guncelleme-yenile").onclick = () => location.reload();
 }
