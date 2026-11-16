@@ -318,36 +318,77 @@ function sayfaRota(sektorId, sira) {
   };
 }
 
+// Defterim (tasarım B): sayılar, derece piramidi, bölge ilerlemesi, sekmeli ve aranabilir kayıt listesi
+let defterSekme = "tirmandiklarim";
+let defterArama = "";
+const kucukAy = t => new Date(t + "T12:00").toLocaleDateString("tr-TR", { month: "short" });
+const ayBaslik = t => { const s = new Date(t + "T12:00").toLocaleDateString("tr-TR", { month: "long", year: "numeric" }); return s.charAt(0).toLocaleUpperCase("tr") + s.slice(1); };
+const temizMi = k => tamamlandi(k) || topropeTemiz(k);
+
 function sayfaDefter() {
   aktifSayfa = "defter";
   document.title = "Defterim · Balıkesir Kaya Tırmanış Rehberi";
-  const kayitli = TUM_ROTALAR.filter(r => kayitAl(r.id));
   const k = r => kayitAl(r.id);
-  const zorlugaGore = (a, b) => (deger(b.fr) ?? -1) - (deger(a.fr) ?? -1);
-  const tamam = kayitli.filter(r => tamamlandi(k(r))).sort(zorlugaGore);
-  const toprope = kayitli.filter(r => topropeTemiz(k(r))).sort(zorlugaGore);
-  const projeler = kayitli.filter(r => k(r).proje);
-  const favoriler = kayitli.filter(r => k(r).fav);
-  const digerleri = kayitli.filter(r => (k(r).lider === "dusme" || k(r).toprope === "dusme") && !tamamlandi(k(r)) && !topropeTemiz(k(r)));
-  const enZor = tamam.find(r => deger(r.fr) !== null);
-  const bolum = (ad, l) => l.length ? `<h2 class="bolum-baslik">${ad} (${l.length})</h2><ol class="rotalar">${l.map(r => rotaSatiri(r, true)).join("")}</ol>` : "";
+  const kayitli = TUM_ROTALAR.filter(r => k(r));
+  const lider = kayitli.filter(r => tamamlandi(k(r)));
+  const toprope = kayitli.filter(r => topropeTemiz(k(r)));
+  const enZor = lider.filter(r => deger(r.fr) !== null).sort((a, b) => deger(b.fr) - deger(a.fr))[0];
+
+  // Derece piramidi: her rota bir kez sayılır (lider temizse lider, değilse top-rope temiz)
+  const gruplar = new Map();
+  for (const r of kayitli.filter(r => temizMi(k(r)) && deger(r.fr) !== null)) {
+    const anahtar = deger(r.fr);
+    const g = gruplar.get(anahtar) || { uiaa: r.uiaa, fr: r.fr, lider: 0, toprope: 0 };
+    tamamlandi(k(r)) ? g.lider++ : g.toprope++;
+    gruplar.set(anahtar, g);
+  }
+  const piramit = [...gruplar.entries()].sort((a, b) => b[0] - a[0]).map(x => x[1]);
+  const enCok = Math.max(1, ...piramit.map(g => g.lider + g.toprope));
+
   ekran.innerHTML = `${bar("", "", "Defterim")}
-    <div class="istatistik">
-      <div><b>${tamam.length}</b><span>Lider tamamlanan</span></div>
-      <div><b>${enZor ? esc(dereceYazi(enZor)) : "—"}</b><span>En zor lider</span></div>
-      <div><b>${toprope.length}</b><span>Top-rope temiz</span></div>
-      <div><b>${projeler.length}</b><span>Proje</span></div>
+    <div class="sayilar">
+      <div><b>${lider.length}</b><span>Lider</span></div>
+      <div><b>${toprope.length}</b><span>Top-rope</span></div>
+      <div><b class="${enZor && enZor.uiaa.length > 5 ? "uzun" : ""}">${enZor ? esc(enZor.uiaa || enZor.fr) : "—"}</b><span>En zor lider${enZor && enZor.uiaa ? " · " + esc(enZor.fr) : ""}</span></div>
     </div>
     ${kurulumIpucu()}
-    ${kayitli.length ? "" : `<p class="bos">Defterin boş. Bir rotaya gir, tırmanışını işaretle ya da not yaz. Kayıtların sadece bu telefonda saklanır.</p>`}
-    ${bolum("Favoriler", favoriler)}${bolum("Lider", tamam)}${bolum("Top-rope temiz", toprope)}${bolum("Projeler", projeler)}${bolum("Düşerek", digerleri)}
-    <h2 class="bolum-baslik">Yedekleme</h2>
-    <p class="bolum" style="color:var(--soluk);font-size:14px">Kayıtların sadece bu telefonda durur. Telefonu değiştirmeden ya da sıfırlamadan önce yedeğini indir. Yeni telefonda "Yedekten geri yükle" ile geri getirirsin.</p>
-    <div class="dugmeler">
-      <button type="button" class="dugme" id="yedek-al">${IKON.indir} Yedeği indir</button>
-      <button type="button" class="dugme" id="yedek-yukle">${IKON.yukle} Yedekten geri yükle</button>
-      <input type="file" id="yedek-dosya" accept="application/json,.json" hidden>
-    </div>`;
+    ${piramit.length ? `<section class="kart" aria-labelledby="piramit-baslik"><h2 id="piramit-baslik">Derece piramidi <small>Temiz çıkışlar</small></h2>
+      <div class="piramit">${piramit.map(g => `
+        <div class="p-satir" aria-label="${esc(g.uiaa)} ${esc(g.fr)}: ${g.lider} lider, ${g.toprope} top-rope">
+          <span class="d">${esc(g.uiaa || g.fr)}<small>${g.uiaa ? esc(g.fr) : ""}</small></span>
+          <span class="cubuk">${g.lider ? `<i class="l" style="width:${g.lider / enCok * 100}%"></i>` : ""}${g.toprope ? `<i class="t" style="width:${g.toprope / enCok * 100}%"></i>` : ""}</span>
+          <span class="n">${g.lider + g.toprope}</span>
+        </div>`).join("")}</div>
+      <div class="lejant" aria-hidden="true"><span><i class="l"></i>Lider</span><span><i class="t"></i>Top-rope</span></div>
+    </section>` : ""}
+    <section class="kart" aria-labelledby="bolge-baslik"><h2 id="bolge-baslik">Bölgeler <small>Temiz çıktığın rotalar</small></h2>
+      <div class="bolge-ilerleme">${BOLGELER.map(b => {
+        const rotalar = b.sektorler.flatMap(s => s.rotalar), n = rotalar.filter(r => temizMi(k(r))).length;
+        return `<a class="bi" href="#/bolge/${b.id}"><div>${esc(b.ad)} <span>${n} / ${rotalar.length}</span></div><div class="bar-dis"><i style="width:${n / rotalar.length * 100}%"></i></div></a>`;
+      }).join("")}</div>
+    </section>
+    <div class="segment" role="group" aria-label="Liste">${[["tirmandiklarim", "Tırmandıklarım"], ["projeler", "Projeler"], ["favoriler", "Favoriler"]].map(([d, a]) =>
+      `<button type="button" data-defter-sekme="${d}" aria-pressed="${defterSekme === d}">${a}</button>`).join("")}</div>
+    <label class="arama defter-arama">${IKON.ara}<span class="gizli">Defterde ara</span><input type="search" id="defter-ara" placeholder="Rota ya da sektör adı ara" value="${esc(defterArama)}" autocomplete="off" enterkeyhint="search"></label>
+    <div id="defter-liste"></div>
+    <details class="yedek">
+      <summary><span><b>Yedekleme</b><small>${(() => { let t = ""; try { t = localStorage.getItem("kaya-son-yedek") || ""; } catch {} return t ? "Son yedek: " + new Date(t).toLocaleDateString("tr-TR") : "Son yedek: hiç alınmadı"; })()}</small></span></summary>
+      <p>Kayıtların sadece bu telefonda durur. Telefonu değiştirmeden ya da sıfırlamadan önce yedeğini indir. Yeni telefonda "Yedekten geri yükle" ile geri getirirsin.</p>
+      <div class="dugmeler">
+        <button type="button" class="dugme" id="yedek-al">${IKON.indir} Yedeği indir</button>
+        <button type="button" class="dugme" id="yedek-yukle">${IKON.yukle} Yedekten geri yükle</button>
+        <input type="file" id="yedek-dosya" accept="application/json,.json" hidden>
+      </div>
+    </details>`;
+
+  defterListe();
+  $$("[data-defter-sekme]").forEach(b => b.onclick = () => {
+    defterSekme = b.dataset.defterSekme;
+    $$("[data-defter-sekme]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    defterListe();
+  });
+  $("#defter-ara").addEventListener("input", e => { defterArama = e.target.value; defterListe(); });
+
   $("#yedek-al").onclick = () => {
     const veri = JSON.stringify({ uygulama: "balikesir-kaya-rehberi", surum: 1, tarih: new Date().toISOString(), rotalar: DEFTER }, null, 1);
     const a = document.createElement("a");
@@ -355,6 +396,7 @@ function sayfaDefter() {
     a.download = `kaya-defterim-${bugun()}.json`;
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    try { localStorage.setItem("kaya-son-yedek", new Date().toISOString()); } catch {}
     bildir("Yedek indirildi");
   };
   $("#yedek-yukle").onclick = () => $("#yedek-dosya").click();
@@ -368,6 +410,40 @@ function sayfaDefter() {
       DEFTER = veri.rotalar; defterKaydet(); bildir(`${n} kayıt geri yüklendi`); sayfaDefter();
     } catch { bildir("Bu dosya bir defter yedeği değil."); }
   };
+}
+
+function defterListe() {
+  const kap = $("#defter-liste"); if (!kap) return;
+  const k = r => kayitAl(r.id);
+  const q = kucuk(defterArama.trim());
+  let liste = TUM_ROTALAR.filter(r => {
+    const x = k(r); if (!x) return false;
+    if (defterSekme === "tirmandiklarim") return !!(x.lider || x.toprope);
+    if (defterSekme === "projeler") return !!x.proje;
+    return !!x.fav;
+  });
+  const toplam = liste.length;
+  if (q) liste = liste.filter(r => kucuk(r.isim).includes(q) || kucuk(r.sektor.ad).includes(q) || kucuk(r.sektor.bolge.ad).includes(q));
+  // En yeni tarih üstte; tarihsizler en sonda
+  liste.sort((a, b) => (k(b).tarih || "").localeCompare(k(a).tarih || ""));
+  if (!liste.length) {
+    const bos = { tirmandiklarim: "Henüz tırmanış kaydın yok. Bir rotaya gir, Top-rope ya da Lider'i işaretle.",
+                  projeler: "Proje olarak işaretlediğin rota yok.", favoriler: "Favorilere eklediğin rota yok. Rota sayfasında yıldıza dokun." }[defterSekme];
+    kap.innerHTML = `<p class="bos">${toplam && q ? `"${esc(defterArama)}" ile eşleşen kayıt yok.` : bos}</p>`;
+    return;
+  }
+  let sonAy = null, html = q ? `<p class="ay">${liste.length} sonuç</p>` : "";
+  for (const r of liste) {
+    const t = k(r).tarih;
+    const ay = t ? ayBaslik(t) : "Tarihsiz";
+    if (!q && ay !== sonAy) { html += `<p class="ay">${esc(ay)}</p>`; sonAy = ay; }
+    html += `<a class="kayit" href="#/rota/${r.sektor.id}/${r.sira}">
+      <div class="tarih-kutu">${t ? `<b>${+t.slice(8, 10)}</b><small>${esc(kucukAy(t))}</small>` : `<small>—</small>`}</div>
+      <div class="ad">${esc(r.isim)}<small>${esc(r.sektor.ad)} · ${esc(r.no)} numara</small></div>
+      ${durumRozet(r)}${dereceRozet(r)}
+    </a>`;
+  }
+  kap.innerHTML = html;
 }
 
 // Sözlük: [grup, terim, açıklama]. Terimler Türkiye'deki tırmanışçıların kullandığı yazımla.

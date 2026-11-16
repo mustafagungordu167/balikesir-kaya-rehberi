@@ -180,6 +180,53 @@ img { max-width: 100%; display: block; }
 .ipucu b { color: var(--vurgu); }
 .ipucu .kapat { justify-self: start; text-decoration: underline; color: var(--soluk); min-height: 40px; }
 
+/* Defterim B: sayılar, piramit, bölgeler, sekmeli liste */
+.sayilar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 20px; }
+.sayilar div { background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: var(--radius-kucuk); padding: 10px 12px; min-width: 0; }
+.sayilar b { font-family: var(--font-baslik); font-weight: 400; font-size: 26px; color: var(--vurgu); display: block; line-height: 1.1; overflow-wrap: anywhere; }
+.sayilar b.uzun { font-size: 18px; }
+.sayilar span { font-size: 12px; color: var(--soluk); }
+.kart { margin: 14px 20px 0; padding: 14px 16px; background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: var(--radius); }
+.kart h2 { font-family: var(--font-baslik); font-weight: 400; font-size: 17px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.kart h2 small { font-family: var(--font-govde); font-size: 12px; color: var(--soluk); }
+.piramit { display: grid; gap: 6px; }
+.p-satir { display: grid; grid-template-columns: 64px 1fr 24px; align-items: center; gap: 8px; font-size: 13px; }
+.p-satir .d { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-satir .d small { color: var(--soluk); font-weight: 500; margin-left: 3px; }
+.cubuk { height: 14px; display: flex; gap: 2px; }
+.cubuk i { display: block; height: 100%; border-radius: 3px; min-width: 6px; }
+.cubuk .l, .lejant .l { background: var(--vurgu); }
+.cubuk .t, .lejant .t { background: transparent; border: 1.5px solid var(--soluk); }
+.p-satir .n { text-align: right; color: var(--soluk); }
+.lejant { display: flex; gap: 14px; margin-top: 10px; font-size: 12px; color: var(--soluk); }
+.lejant i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
+.bolge-ilerleme { display: grid; gap: 4px; }
+.bi { display: block; font-size: 14px; padding: 6px 0; }
+.bi div:first-child { display: flex; justify-content: space-between; margin-bottom: 5px; }
+.bi div span { color: var(--soluk); }
+.bar-dis { height: 8px; background: var(--yuzey2); border-radius: 99px; overflow: hidden; }
+.bar-dis i { display: block; height: 100%; background: var(--vurgu); border-radius: 99px; }
+.segment { display: grid; grid-template-columns: repeat(3, 1fr); margin: 18px 20px 4px; background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: 14px; padding: 4px; }
+.segment button { min-height: 44px; border-radius: 10px; font-weight: 600; font-size: 14px; color: var(--soluk); }
+.segment button[aria-pressed="true"] { background: var(--vurgu); color: var(--vurgu-ust); }
+.defter-arama { margin-top: 10px; }
+.ay { font-size: 13px; color: var(--soluk); padding: 14px 20px 4px; font-weight: 600; }
+.kayit { display: flex; align-items: center; gap: 12px; padding: 10px 20px; min-height: 64px; border-bottom: 1px solid var(--cizgi); }
+.kayit:active { background: var(--yuzey); }
+.tarih-kutu { width: 38px; text-align: center; flex: none; line-height: 1.1; }
+.tarih-kutu b { display: block; font-family: var(--font-baslik); font-weight: 400; font-size: 18px; }
+.tarih-kutu small { font-size: 11px; color: var(--soluk); }
+.kayit .ad { flex: 1; min-width: 0; font-weight: 600; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; }
+.kayit .ad small { display: block; font-weight: 400; color: var(--soluk); font-size: 13px; margin-top: 2px; }
+.yedek { margin: 22px 20px 8px; background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: var(--radius-kucuk); }
+.yedek summary { display: flex; align-items: center; justify-content: space-between; min-height: 60px; padding: 8px 16px; cursor: pointer; list-style: none; }
+.yedek summary::-webkit-details-marker { display: none; }
+.yedek summary::after { content: "›"; color: var(--vurgu); font-size: 22px; transition: transform .15s; }
+.yedek[open] summary::after { transform: rotate(90deg); }
+.yedek summary small { display: block; color: var(--soluk); font-size: 13px; }
+.yedek p { padding: 0 16px; color: var(--soluk); font-size: 14px; }
+.yedek .dugmeler { padding: 10px 16px 16px; }
+
 /* Sözlük */
 .terimler { padding: 0 20px; display: grid; gap: 4px; }
 .terim { padding: 12px 0; border-bottom: 1px solid var(--cizgi); }
