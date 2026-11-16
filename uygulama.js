@@ -583,15 +583,53 @@ function defterIstatistik() {
 // Rehberdeki rotalarda yan yana geçen UIAA – Fransız eşleşmeleri (rehberde yazdığı gibi)
 const ESLESMELER = [["IV+", "4b"], ["V-", "4+"], ["V", "5a"], ["V+", "5b"], ["VI-", "5c"], ["VI", "5c+"], ["VI+", "6a"], ["VII-", "6a+"], ["VII", "6b"], ["VII+", "6b+"], ["VIII-", "6c+"], ["VIII", "7a"], ["VIII+", "7a+"], ["VIII+/IX-", "7b"], ["IX-", "7b+"], ["IX / IX+", "7c+"], ["X-", "8a+"]];
 
+// Derece dönüştürücü: Vikipedi karşılaştırma tablosu (DERECE_TABLOSU, veri.js)
+const SISTEM_AD = {
+  fransiz: "Fransız", uiaa: "UIAA", yds: "ABD (YDS)", ing_e: "İngiliz (E derecesi)", ing_teknik: "İngiliz teknik",
+  sakson: "Sakson", ewbank_au: "Avustralya / Y. Zelanda", ewbank_za: "Güney Afrika", norvec: "Norveç",
+  finlandiya: "Finlandiya", brezilya: "Brezilya", kurtyka: "Polonya (Kurtyka)",
+};
+const SISTEM_SIRA = ["fransiz", "uiaa", "yds", "ing_e", "ing_teknik", "sakson", "ewbank_au", "ewbank_za", "norvec", "finlandiya", "brezilya", "kurtyka"];
+let donSistem = "fransiz", donDerece = "6a";
+function donusturucuSonuc() {
+  const satirlar = DERECE_TABLOSU.satirlar.filter(r => r[donSistem] === donDerece);
+  return SISTEM_SIRA.filter(s => s !== donSistem).map(s => {
+    const degerler = [...new Set(satirlar.map(r => r[s]).filter(Boolean))];
+    return `<li><span>${esc(SISTEM_AD[s])}</span><b>${degerler.length ? degerler.map(esc).join(" · ") : "—"}</b></li>`;
+  }).join("");
+}
+function donusturucuDereceler() {
+  return [...new Set(DERECE_TABLOSU.satirlar.map(r => r[donSistem]).filter(Boolean))];
+}
+
 function sayfaDereceler() {
   aktifSayfa = "dereceler";
   document.title = "Dereceler · Balıkesir Kaya Tırmanış Rehberi";
+  if (!donusturucuDereceler().includes(donDerece)) donDerece = donusturucuDereceler()[0];
   ekran.innerHTML = `${bar("", "", "Dereceler")}
+    <section class="donusturucu" aria-labelledby="don-baslik">
+      <h2 class="bolum-baslik" id="don-baslik">Derece dönüştürücü</h2>
+      <div class="don-secim">
+        <label><span>Sistem</span><select id="don-sistem">${SISTEM_SIRA.map(s => `<option value="${s}" ${s === donSistem ? "selected" : ""}>${esc(SISTEM_AD[s])}</option>`).join("")}</select></label>
+        <label><span>Derece</span><select id="don-derece">${donusturucuDereceler().map(d => `<option ${d === donDerece ? "selected" : ""}>${esc(d)}</option>`).join("")}</select></label>
+      </div>
+      <ul class="don-sonuc" id="don-sonuc" aria-live="polite">${donusturucuSonuc()}</ul>
+      <p class="don-kaynak">Kaynak: <a href="${esc(DERECE_TABLOSU.adres)}" target="_blank" rel="noopener">Vikipedi, “Grade (climbing)” karşılaştırma tablosu</a> (RockFax 2021, theCrag 2023). Sistemler birebir örtüşmez; “—” tabloda o derecenin karşılığı yazmıyor demektir.</p>
+    </section>
     <h2 class="bolum-baslik">Bu rehberdeki karşılıklar</h2>
     <p class="bolum" style="color:var(--soluk);font-size:14px">Rehberdeki rotalarda yan yana yazılan UIAA ve Fransız dereceleri.</p>
     <table class="tablo"><thead><tr><th>UIAA</th><th>Fransız</th></tr></thead><tbody>
       ${ESLESMELER.map(([u, f]) => `<tr><td>${dereceRozet({ uiaa: u, fr: f })}</td><td>${esc(f)}</td></tr>`).join("")}
     </tbody></table>`;
+  $("#don-sistem").onchange = e => {
+    donSistem = e.target.value;
+    // aynı derece yeni sistemde de varsa korunur; yoksa ortadaki bir derece seçilir
+    const liste = donusturucuDereceler();
+    if (!liste.includes(donDerece)) donDerece = liste[Math.floor(liste.length / 2)];
+    $("#don-derece").innerHTML = liste.map(d => `<option ${d === donDerece ? "selected" : ""}>${esc(d)}</option>`).join("");
+    $("#don-sonuc").innerHTML = donusturucuSonuc();
+  };
+  $("#don-derece").onchange = e => { donDerece = e.target.value; $("#don-sonuc").innerHTML = donusturucuSonuc(); };
 }
 
 function sayfaAcil() {

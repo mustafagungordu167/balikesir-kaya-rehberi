@@ -322,6 +322,20 @@ img { max-width: 100%; display: block; }
 .yedek p { padding: 0 16px; color: var(--soluk); font-size: 14px; }
 .yedek .dugmeler { padding: 10px 16px 16px; }
 
+/* Derece dönüştürücü */
+.donusturucu { margin: 0 20px; }
+.donusturucu .bolum-baslik { margin-left: 0; margin-right: 0; }
+.don-secim { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
+.don-secim label { display: grid; gap: 4px; font-size: 13px; color: var(--soluk); }
+.don-secim select { font: inherit; font-size: 16px; font-weight: 700; color: var(--murekkep); background: var(--yuzey); border: 1.5px solid var(--vurgu); border-radius: var(--radius-kucuk); min-height: 50px; padding: 0 12px; color-scheme: dark; }
+.don-sonuc { margin-top: 12px; background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: var(--radius); padding: 4px 14px; }
+.don-sonuc li { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; border-bottom: 1px solid var(--cizgi); font-size: 15px; }
+.don-sonuc li:last-child { border-bottom: 0; }
+.don-sonuc span { color: var(--soluk); }
+.don-sonuc b { font-family: var(--font-baslik); font-weight: 400; font-size: 18px; color: var(--vurgu); text-align: right; }
+.don-kaynak { margin-top: 10px; font-size: 12px; color: var(--soluk); line-height: 1.5; }
+.don-kaynak a { text-decoration: underline; }
+
 /* Sözlük */
 .terimler { padding: 0 20px; display: grid; gap: 4px; }
 .terim { padding: 12px 0; border-bottom: 1px solid var(--cizgi); }
