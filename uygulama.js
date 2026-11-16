@@ -580,56 +580,15 @@ function defterIstatistik() {
   };
 }
 
-// Sözlük: [grup, terim, açıklama]. Terimler Türkiye'deki tırmanışçıların kullandığı yazımla.
-const TERIMLER = [
-  ["Tırmanış şekilleri", "Lider (lead)", "İpi aşağıdan kendin götürürsün, tırmanırken ekspresleri bolt'lara takıp ipi ekspreslere geçirirsin. Düşersen son ekspresin üstündeki mesafenin yaklaşık iki katı, artı ipin esnemesi kadar düşersin."],
-  ["Tırmanış şekilleri", "Top-rope", "İp önceden rotanın sonundaki istasyondan geçirilmiştir; düştüğünde emniyetçi seni hemen tutar."],
-  ["Tırmanış şekilleri", "Temiz çıkış", "Rotayı baştan istasyona kadar hiç düşmeden ve ipe asılıp dinlenmeden çıkmak."],
-  ["Tırmanış şekilleri", "Onsight", "Rotayı ilk denemende, hiç bilgi almadan (kimseyi izlemeden, beta almadan) temiz çıkmak. En değerli çıkış şeklidir."],
-  ["Tırmanış şekilleri", "Flash", "Rotayı ilk denemende temiz çıkmak; ama önceden beta almışsındır (birini izlemiş ya da hareketleri dinlemişsindir)."],
-  ["Tırmanış şekilleri", "Redpoint", "Rotayı önceden çalıştıktan sonra lider ve temiz çıkmak. Ekspresleri tırmanırken kendin takarsın."],
-  ["Tırmanış şekilleri", "Pinkpoint", "Ekspresler rotada önceden takılıyken yapılan redpoint."],
-  ["Tırmanış şekilleri", "Hangdog", "Rotayı ipe asılarak, dinlene dinlene ya da düşerek çıkmak; genelde hareketleri çalışmak için yapılır."],
-  ["Tırmanış şekilleri", "Proje", "Üzerinde çalıştığın, henüz temiz çıkamadığın rota. Rehberde 'PROJE' yazan rotalar ise henüz serbest çıkılmamış, derecesi verilmemiş rotalardır."],
-  ["Malzeme ve güvenlik", "Bolt", "Kayaya sabitlenmiş emniyet noktası (spit, dübel). Rehberdeki bolt sayısı rotadaki emniyet noktası sayısıdır; istasyon ayrıca vardır."],
-  ["Malzeme ve güvenlik", "Ekspres", "İki karabinanın kısa bir bantla (dogbone) bağlandığı parça. Bir karabina bolt'a, diğerine ip takılır."],
-  ["Malzeme ve güvenlik", "Klipleme", "İpi ekspresin karabinasına geçirmek."],
-  ["Malzeme ve güvenlik", "Back-clip", "İpin ekspresten ters yönde geçirilmesi. Düşüşte ipin karabinadan çıkmasına yol açabilir; tehlikelidir."],
-  ["Malzeme ve güvenlik", "Z-clip", "Yeni eksprese ipi bir önceki ekspresin altından alıp takmak. İp Z şeklini alır, sürtünme artar ve düşüş uzar; tehlikelidir."],
-  ["Malzeme ve güvenlik", "İstasyon", "Rotanın sonundaki emniyet noktası (zincir, halka ya da kanca). Buradan iple inilir ya da top-rope kurulur."],
-  ["Malzeme ve güvenlik", "Emniyet (belay)", "Tırmanıcının ipini alttan kontrol edip düşüşünü tutmak. Bunu yapan kişi emniyetçidir."],
-  ["Malzeme ve güvenlik", "İndirme (lower off)", "Rotanın sonunda istasyondan ipe oturup emniyetçinin seni aşağı indirmesi."],  ["Rota", "Crux", "Rotanın en zor hareketi ya da bölümü."],
-  ["Rota", "Beta", "Bir rotanın nasıl çıkılacağına dair bilgi: hangi tutamak, hangi ayak, hangi hareket."],
-  ["Rota", "Topo", "Sektör fotoğrafı üzerinde rotaların çizgi ve numarayla gösterildiği çizim."],
-  ["Rota", "Sektör", "Bir bölgedeki kaya duvarlarından biri. Her sektörde birden fazla rota vardır."],
-  ["Rota", "Rotayı açan / ilk çıkış", "Rotayı temizleyip bolt'larını çakan ya da ilk kez serbest çıkan kişi."],
-  ["Rota", "Derece", "Rotanın zorluğu. Rehberde iki sistem var: UIAA (Roma rakamı, ör. VI+) ve Fransız (ör. 6a). Sayı ve harf büyüdükçe rota zorlaşır."],
-  ["Rota", "Taşma (overhang)", "Dikeyden daha dik, tırmanıcının üstüne doğru eğilen duvar."],
-  ["Rota", "Slab", "Dikeyden daha yatık duvar; daha çok ayak tekniği ve denge ister."],
-  ["Tutamak ve hareket", "Crimp", "Parmak uçlarıyla tutulan ince kenar."],
-  ["Tutamak ve hareket", "Sloper", "Kenarı olmayan, yuvarlak, avuç içi sürtünmesiyle tutulan tutamak."],
-  ["Tutamak ve hareket", "Pinch", "Başparmak ile diğer parmaklar arasında sıkıştırarak tutulan tutamak."],
-  ["Tutamak ve hareket", "Jug", "Elin rahatça kavradığı büyük, derin tutamak."],
-  ["Tutamak ve hareket", "Pocket (cep)", "Kayadaki bir ya da birkaç parmağın girdiği delik."],
-  ["Tutamak ve hareket", "Heel hook", "Topuğu bir tutamağa takıp vücudu duvara çekmek."],
-  ["Tutamak ve hareket", "Toe hook", "Ayağın üstünü (parmak tarafını) bir tutamağa takıp çekmek."],
-  ["Tutamak ve hareket", "Drop knee", "Dizi içeri ve aşağı çevirerek kalçayı duvara yaklaştırmak."],
-  ["Tutamak ve hareket", "Dyno", "Bir sonraki tutamağa sıçrayarak ulaşmak."],
-  ["Tutamak ve hareket", "Mantle", "Bir çıkıntının üstüne avuç içiyle bastırarak çıkmak."],
-  ["Tutamak ve hareket", "Rest", "Rotada kolları dinlendirebildiğin yer."],
-];
 // Rehberdeki rotalarda yan yana geçen UIAA – Fransız eşleşmeleri (rehberde yazdığı gibi)
 const ESLESMELER = [["IV+", "4b"], ["V-", "4+"], ["V", "5a"], ["V+", "5b"], ["VI-", "5c"], ["VI", "5c+"], ["VI+", "6a"], ["VII-", "6a+"], ["VII", "6b"], ["VII+", "6b+"], ["VIII-", "6c+"], ["VIII", "7a"], ["VIII+", "7a+"], ["VIII+/IX-", "7b"], ["IX-", "7b+"], ["IX / IX+", "7c+"], ["X-", "8a+"]];
 
-function sayfaSozluk() {
-  aktifSayfa = "sozluk";
-  document.title = "Sözlük · Balıkesir Kaya Tırmanış Rehberi";
-  ekran.innerHTML = `${bar("", "", "Tırmanış sözlüğü")}
-    ${[...new Set(TERIMLER.map(t => t[0]))].map(grup => `
-      <h2 class="bolum-baslik">${esc(grup)}</h2>
-      <dl class="terimler">${TERIMLER.filter(t => t[0] === grup).map(([, t, a]) => `<div class="terim"><dt>${esc(t)}</dt><dd>${esc(a)}</dd></div>`).join("")}</dl>`).join("")}
-    <h2 class="bolum-baslik">Derece karşılıkları</h2>
-    <p class="bolum" style="color:var(--soluk);font-size:14px">Bu rehberdeki rotalarda yan yana yazılan UIAA ve Fransız dereceleri.</p>
+function sayfaDereceler() {
+  aktifSayfa = "dereceler";
+  document.title = "Dereceler · Balıkesir Kaya Tırmanış Rehberi";
+  ekran.innerHTML = `${bar("", "", "Dereceler")}
+    <h2 class="bolum-baslik">Bu rehberdeki karşılıklar</h2>
+    <p class="bolum" style="color:var(--soluk);font-size:14px">Rehberdeki rotalarda yan yana yazılan UIAA ve Fransız dereceleri.</p>
     <table class="tablo"><thead><tr><th>UIAA</th><th>Fransız</th></tr></thead><tbody>
       ${ESLESMELER.map(([u, f]) => `<tr><td>${dereceRozet({ uiaa: u, fr: f })}</td><td>${esc(f)}</td></tr>`).join("")}
     </tbody></table>`;
@@ -675,7 +634,7 @@ function sayfaYok() {
 /* ---------- Yönlendirme ---------- */
 function goster() {
   const p = (location.hash.replace(/^#\/?/, "") || "").split("/").map(decodeURIComponent);
-  const sekme = { defter: "defter", sozluk: "sozluk", acil: "acil" }[p[0]] || "rehber";
+  const sekme = { defter: "defter", dereceler: "dereceler", sozluk: "dereceler", acil: "acil" }[p[0]] || "rehber";
   // Rehber sekmesi son bakılan rehber sayfasını hatırlar; Rehber'deyken tekrar basınca ana sayfaya gider
   if (sekme === "rehber") sonRehber = location.hash || "#/";
   try { sessionStorage.setItem("kaya-son-rehber", sonRehber); } catch {}
@@ -689,7 +648,7 @@ function goster() {
     case "sektor": sayfaSektor(p[1]); break;
     case "rota": sayfaRota(p[1], p[2]); break;
     case "defter": sayfaDefter(); break;
-    case "sozluk": sayfaSozluk(); break;
+    case "dereceler": case "sozluk": sayfaDereceler(); break;
     case "acil": sayfaAcil(); break;
     case "hikayeler": sayfaHikayeler(); break;
     case "kapak": sayfaResimler("Rehberin kapağı", [["img/s01.jpg", "Balıkesir Kaya Tırmanış Rehberi kapağı"]]); break;
