@@ -208,13 +208,14 @@ img { max-width: 100%; display: block; }
 /* Rota sayfası: topo'da yeri */
 .topo-yer { margin-bottom: 14px; }
 .topo-yer .bolum-baslik { margin-top: 0; }
-.topo-yakin { position: relative; height: 240px; margin: 0 12px; overflow: hidden; border-radius: var(--radius); background: #fff; }
-.topo-ic { position: absolute; left: 0; top: 0; }
-.topo-ic img { width: 100%; height: 100%; max-width: none; }
-.topo-halka { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; border: 4px solid #F2C230; box-shadow: 0 0 0 3px rgba(0,0,0,.7), 0 0 0 0 rgba(242,194,48,.6); animation: halka-nabiz 1.6s ease-out infinite; pointer-events: none; }
+.topo-tam { display: block; width: calc(100% - 24px); margin: 0 12px; border-radius: var(--radius); overflow: hidden; background: #fff; position: relative; padding: 0; }
+.topo-tam-ic { position: relative; display: block; }
+.topo-tam-ic img { width: 100%; display: block; }
+.topo-tam-etiket { position: absolute; right: 8px; bottom: 8px; font-size: 12px; background: rgba(0,0,0,.72); color: #fff; padding: 4px 10px; border-radius: 99px; }
+.topo-halka { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; border: 3px solid #F2C230; box-shadow: 0 0 0 2px rgba(0,0,0,.75), 0 0 0 0 rgba(242,194,48,.7); animation: halka-nabiz 1.6s ease-out infinite; pointer-events: none; }
 @keyframes halka-nabiz { 0% { box-shadow: 0 0 0 3px rgba(0,0,0,.7), 0 0 0 0 rgba(242,194,48,.7); } 100% { box-shadow: 0 0 0 3px rgba(0,0,0,.7), 0 0 0 18px rgba(242,194,48,0); } }
-@media (prefers-reduced-motion: reduce) { .topo-halka { animation: none; } }
-.topo-alt { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 16px 0 20px; font-size: 14px; color: var(--soluk); }
+@media (prefers-reduced-motion: reduce) { .topo-halka, .topo-nokta.vurgulu { animation: none; } }
+.topo-alt { padding: 8px 20px 0; font-size: 14px; color: var(--soluk); }
 .topo-alt b { color: var(--vurgu); font-size: 16px; }
 
 /* Defterim B: sayılar, piramit, bölgeler, sekmeli liste */
@@ -289,12 +290,13 @@ img { max-width: 100%; display: block; }
 /* Fotoğraf büyütme */
 .foto { position: fixed; inset: 0; z-index: 50; background: #000; display: flex; flex-direction: column; }
 .foto[hidden] { display: none; }
-.foto-kaydir { flex: 1; overflow: auto; display: flex; align-items: safe center; justify-content: safe center; touch-action: pan-x pan-y pinch-zoom; }
+.foto-kaydir { flex: 1; overflow: auto; display: flex; align-items: safe center; justify-content: safe center; touch-action: none; overscroll-behavior: contain; }
 .foto-ic { position: relative; width: 100%; margin: auto; flex: none; }
 .foto-kaydir img { width: 100%; max-width: none; height: auto; display: block; }
 .foto-noktalar { position: absolute; inset: 0; pointer-events: none; }
 .topo-nokta { pointer-events: auto; position: absolute; transform: translate(-50%, -50%); aspect-ratio: 1; border-radius: 50%; padding: 0; border: 2px solid rgba(242,194,48,0); background: transparent; }
 .topo-nokta:hover, .topo-nokta:active, .topo-nokta:focus-visible { border-color: #F2C230; background: rgba(242,194,48,.3); outline: none; }
+.topo-nokta.vurgulu { border: 3px solid #F2C230; box-shadow: 0 0 0 2px rgba(0,0,0,.7); animation: halka-nabiz 1.6s ease-out infinite; min-width: 22px; }
 .foto-ipucu { position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 2; background: rgba(0,0,0,.75); color: #fff; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 99px; white-space: nowrap; pointer-events: none; }
 .foto-ipucu[hidden] { display: none; }
 .foto-secici { position: absolute; left: 12px; right: 12px; bottom: calc(84px + var(--alt-bosluk)); z-index: 3; max-width: 520px; margin: 0 auto; display: grid; gap: 8px; padding: 14px; background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.6); }

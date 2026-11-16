@@ -301,9 +301,12 @@ function sayfaRota(sektorId, sira) {
     </div>
     ${r.topo ? `<section class="topo-yer" aria-labelledby="topo-baslik">
       <h2 class="bolum-baslik" id="topo-baslik">Topo'da yeri</h2>
-      <div class="topo-yakin"><div class="topo-ic"><img src="${s.topo_resim}" alt="${esc(s.ad)} topo'su, ${esc(r.no)} numara işaretli"><span class="topo-halka" aria-hidden="true"></span></div></div>
-      <div class="topo-alt"><span>Rehberin topo'sunda <b>${esc(r.no)}</b> numara</span>
-        <button type="button" class="buyut" data-foto="${s.topo_resim}" data-alt="${esc(s.ad)} topo'su">Tamamını gör</button></div>
+      <button type="button" class="topo-tam" data-foto="${s.topo_resim}" data-alt="${esc(s.ad)} topo'su" data-vurgu="${r.topo[0]},${r.topo[1]}">
+        <span class="topo-tam-ic"><img src="${s.topo_resim}" alt="${esc(s.ad)} topo'su, ${esc(r.no)} numara işaretli">
+          <span class="topo-halka" aria-hidden="true" style="left:${r.topo[0]}%;top:${r.topo[1]}%;width:max(26px, ${(r.topo[2] * 0.705 * 2).toFixed(2)}%)"></span></span>
+        <span class="topo-tam-etiket">Dokun, büyüt</span>
+      </button>
+      <p class="topo-alt">Parlayan daire: rehberin topo'sunda <b>${esc(r.no)}</b> numara</p>
     </section>` : ""}
     <section class="defter" aria-labelledby="defter-baslik">
       <h2 id="defter-baslik">Defterim <span class="kaydedildi" id="kaydedildi" aria-live="polite"></span></h2>
@@ -329,7 +332,6 @@ function sayfaRota(sektorId, sira) {
       <button type="button" class="sil" id="sil" ${kayitAl(r.id) ? "" : "hidden"}>Bu rotanın kaydını sil</button>
     </section>`;
 
-  if (r.topo) topoKonumla(r.topo);
   const yaz = (mesaj = "Kaydedildi") => {
     if (kayitYaz(r.id, k)) { $("#kaydedildi").textContent = mesaj; $("#sil").hidden = !kayitAl(r.id); }
   };
@@ -608,29 +610,6 @@ function sayfaResimler(baslik, resimler, geri = "#/") {
   ekran.innerHTML = `${bar(geri, "Rehber", baslik)}<div class="fotolar">${resimler.map(([s, a]) => fotoDugmesi(s, a)).join("")}</div>`;
 }
 
-// Rota sayfasındaki topo: fotoğraf büyütülür, rotanın numara dairesi ortaya gelir ve halkayla işaretlenir
-const TOPO_BUYUTME = 2.4;
-let topoYerlestir = null;
-addEventListener("resize", () => topoYerlestir?.());
-function topoKonumla([x, y, c]) {
-  const kap = $(".topo-yakin"), ic = $(".topo-ic", kap), img = $("img", ic), halka = $(".topo-halka", ic);
-  const yerlestir = () => {
-    if (!img.naturalWidth || !kap.isConnected) return;
-    const W = kap.clientWidth, H = kap.clientHeight, oran = img.naturalHeight / img.naturalWidth;
-    // küçük daireli topolarda daha çok yakınlaştır: numara dairesi en az ~26 piksel görünsün
-    const buyutme = Math.min(4.5, Math.max(TOPO_BUYUTME, 26 / (c / 100 * W * oran)));
-    const iw = W * buyutme, ih = iw * oran;
-    // rota daireden yukarı çıkar: daire kutunun alt kısmına, çizgi üstte görünsün
-    let sol = W / 2 - x / 100 * iw, ust = H * 0.7 - y / 100 * ih;
-    sol = Math.min(0, Math.max(W - iw, sol)); ust = Math.min(0, Math.max(H - ih, ust));
-    ic.style.width = iw + "px"; ic.style.height = ih + "px";
-    ic.style.transform = `translate(${sol}px, ${ust}px)`;
-    const cap = Math.max(36, c / 100 * ih * 1.7);
-    Object.assign(halka.style, { left: x + "%", top: y + "%", width: cap + "px", height: cap + "px" });
-  };
-  img.complete ? yerlestir() : img.addEventListener("load", yerlestir, { once: true });
-  topoYerlestir = yerlestir;
-}
 
 function sayfaHikayeler() {
   aktifSayfa = "hikaye";
@@ -697,7 +676,7 @@ addEventListener("hashchange", () => {
 /* ---------- Ortak tıklamalar ---------- */
 document.addEventListener("click", e => {
   const f = e.target.closest("[data-foto]");
-  if (f) { fotoAc(f.dataset.foto, f.dataset.alt); return; }
+  if (f) { fotoAc(f.dataset.foto, f.dataset.alt, f.dataset.vurgu); return; }
   if (e.target.closest("[data-ipucu-kapat]")) { try { localStorage.setItem("kaya-ipucu-kapali", "1"); } catch {} goster(); return; }
   if (e.target.closest("[data-kur]") && kurulumOlayi) { kurulumOlayi.prompt(); kurulumOlayi.userChoice.finally(() => { kurulumOlayi = null; goster(); }); }
 });
@@ -705,22 +684,52 @@ document.addEventListener("click", e => {
 /* ---------- Fotoğraf büyütme ---------- */
 const fotoKutu = $("#foto"), fotoImg = $("#foto img"), fotoKaydir = $(".foto-kaydir"), fotoIc = $(".foto-ic");
 const fotoNoktalar = $(".foto-noktalar"), fotoSecici = $(".foto-secici"), fotoIpucu = $(".foto-ipucu");
-const ZOOM = [1, 1.6, 2.5, 4];
-let zoom = 0, fotoAcik = false, odakOnce = null;
-function zoomUygula(yeni, merkez) {
-  const eski = ZOOM[zoom]; zoom = Math.max(0, Math.min(ZOOM.length - 1, yeni));
-  const oran = ZOOM[zoom] / eski;
+// Büyütme sadece fotoğrafa uygulanır (telefonun sayfa yakınlaştırması kullanılmaz, sayfa büyük kalmaz)
+const EN_AZ = 1, EN_COK = 6;
+let olcek = 1, fotoAcik = false, odakOnce = null;
+function olcekUygula(yeni, merkez) {
+  const eski = olcek; olcek = Math.max(EN_AZ, Math.min(EN_COK, yeni));
+  const oran = olcek / eski;
   const cx = merkez ? merkez[0] : fotoKaydir.clientWidth / 2, cy = merkez ? merkez[1] : fotoKaydir.clientHeight / 2;
   const sx = fotoKaydir.scrollLeft, sy = fotoKaydir.scrollTop;
-  fotoIc.style.width = ZOOM[zoom] * 100 + "%";
+  fotoIc.style.width = olcek * 100 + "%";
   fotoKaydir.scrollLeft = (sx + cx) * oran - cx; fotoKaydir.scrollTop = (sy + cy) * oran - cy;
 }
-function fotoAc(src, alt) {
+// Parmak hareketleri: tek parmak kaydırır, iki parmak büyütür/küçültür
+const parmaklar = new Map();
+let kistirma = null;
+const kutuNoktasi = e => { const r = fotoKaydir.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+fotoKaydir.addEventListener("pointerdown", e => {
+  if (e.pointerType === "mouse") return;
+  parmaklar.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (parmaklar.size === 2) {
+    const [a, b] = [...parmaklar.values()];
+    kistirma = { mesafe: Math.hypot(a.x - b.x, a.y - b.y), olcek };
+  }
+});
+fotoKaydir.addEventListener("pointermove", e => {
+  const onceki = parmaklar.get(e.pointerId); if (!onceki) return;
+  const simdi = { x: e.clientX, y: e.clientY };
+  parmaklar.set(e.pointerId, simdi);
+  if (parmaklar.size === 2 && kistirma) {
+    const [a, b] = [...parmaklar.values()];
+    const r = fotoKaydir.getBoundingClientRect();
+    olcekUygula(kistirma.olcek * Math.hypot(a.x - b.x, a.y - b.y) / kistirma.mesafe, [(a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top]);
+  } else if (parmaklar.size === 1) {
+    fotoKaydir.scrollLeft -= simdi.x - onceki.x; fotoKaydir.scrollTop -= simdi.y - onceki.y;
+  }
+});
+const parmakBirak = e => { parmaklar.delete(e.pointerId); if (parmaklar.size < 2) kistirma = null; };
+fotoKaydir.addEventListener("pointerup", parmakBirak);
+fotoKaydir.addEventListener("pointercancel", parmakBirak);
+
+function fotoAc(src, alt, vurgu) {
   odakOnce = document.activeElement;
-  fotoImg.src = src; fotoImg.alt = alt || ""; zoom = 0; fotoIc.style.width = "100%";
+  fotoImg.src = src; fotoImg.alt = alt || ""; olcek = 1; fotoIc.style.width = "100%";
   // Topo ise numara daireleri dokunulabilir olur (genişlik: dairenin çapı, resim genişliğine göre)
   const noktalar = TOPO_NOKTALAR[src] || [];
-  fotoNoktalar.innerHTML = noktalar.map((n, i) => `<button type="button" class="topo-nokta" data-nokta="${i}"
+  const [vx, vy] = (vurgu || "").split(",").map(Number);
+  fotoNoktalar.innerHTML = noktalar.map((n, i) => `<button type="button" class="topo-nokta${n.x === vx && n.y === vy ? " vurgulu" : ""}" data-nokta="${i}"
     style="left:${n.x}%;top:${n.y}%;width:${Math.max(n.c * 0.705 * 1.5, 1.6)}%"
     aria-label="${esc(n.rotalar.map(r => `${r.sektor.ad} ${r.no} numara: ${r.isim}`).join(", "))}"></button>`).join("");
   fotoNoktalar.dataset.src = src;
@@ -757,12 +766,9 @@ function fotoKapat(geriGit = true) {
   if (geriGit && history.state?.foto) history.back();
   odakOnce?.focus?.({ preventScroll: true });
 }
-$$("[data-zoom]").forEach(b => b.onclick = () => zoomUygula(zoom + +b.dataset.zoom));
+$$("[data-zoom]").forEach(b => b.onclick = () => olcekUygula(+b.dataset.zoom > 0 ? olcek * 1.6 : olcek / 1.6));
 $(".foto-kapat").onclick = () => fotoKapat();
-fotoImg.addEventListener("dblclick", e => {
-  const r = fotoKaydir.getBoundingClientRect();
-  zoomUygula(zoom === 0 ? 2 : 0, [e.clientX - r.left, e.clientY - r.top]);
-});
+fotoImg.addEventListener("dblclick", e => olcekUygula(olcek > 1.05 ? 1 : 2.5, kutuNoktasi(e)));
 addEventListener("popstate", () => { if (fotoAcik) fotoKapat(false); });
 addEventListener("keydown", e => { if (e.key === "Escape" && fotoAcik) fotoKapat(); });
 
