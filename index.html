@@ -36,6 +36,26 @@
     <button type="button" class="foto-kapat" aria-label="Kapat">Kapat</button>
   </div>
 </div>
+<div id="kayit-pencere" class="kayit-pencere" hidden role="dialog" aria-modal="true" aria-labelledby="kp-baslik">
+  <div class="kp-perde" data-kp-kapat></div>
+  <div class="kp-kutu">
+    <div class="kp-tutamak" aria-hidden="true"></div>
+    <h2 id="kp-baslik">Nasıl tırmandın?</h2>
+    <p class="kp-rota" id="kp-rota"></p>
+    <div class="kp-iki" role="radiogroup" aria-label="Şekil">
+      <button type="button" role="radio" data-kp-tur="toprope">Top-rope</button>
+      <button type="button" role="radio" data-kp-tur="lider">Lider</button>
+    </div>
+    <div class="kp-dort" role="group" aria-label="Sonuç (dokununca kaydedilir)">
+      <button type="button" data-kp-stil="dusme">Düşerek</button>
+      <button type="button" data-kp-stil="temiz">Temiz</button>
+      <button type="button" data-kp-stil="flash">Flash</button>
+      <button type="button" data-kp-stil="onsight">Onsight</button>
+    </div>
+    <div class="kp-tarih"><span id="kp-tarih-yazi">Tarih: bugün</span><button type="button" id="kp-tarih-degistir">Değiştir</button>
+      <input type="date" id="kp-tarih" hidden aria-label="Tarih"></div>
+  </div>
+</div>
 <div id="bildiri" class="bildiri" role="status" aria-live="polite"></div>
 <div id="guncelleme" class="guncelleme" role="status" hidden><span>Yeni sürüm hazır</span><button type="button" id="guncelleme-yenile">Yenile</button></div>
 <script src="veri.js"></script>
