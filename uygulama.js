@@ -26,6 +26,15 @@ for (const b of BOLGELER) for (const s of b.sektorler) {
   SEKTORLER.push(s);
 }
 const TUM_ROTALAR = SEKTORLER.flatMap(s => s.rotalar);
+// Topo fotoğrafındaki numara daireleri: resim → [{x, y, c, rotalar: [...]}]. Aynı dairedeki rotalar (5-6, iki 14) birlikte.
+const TOPO_NOKTALAR = {};
+for (const r of TUM_ROTALAR) {
+  if (!r.topo) continue;
+  const liste = TOPO_NOKTALAR[r.sektor.topo_resim] ||= [];
+  const [x, y, c] = r.topo;
+  const var_ = liste.find(n => n.x === x && n.y === y);
+  var_ ? var_.rotalar.push(r) : liste.push({ x, y, c, rotalar: [r] });
+}
 const sektorBul = id => SEKTORLER.find(s => s.id === id);
 
 // Fransız derecesini sıralanabilir sayıya çevirir (4+, 5a, 6b+ ...). Derece yoksa null.
@@ -70,22 +79,38 @@ function defterKaydet() {
   } catch { bildir("Kaydedilemedi. Telefonda yer kalmamış olabilir."); return false; }
 }
 function kayitAl(id) { return DEFTER[id] || null; }
+// Kayıt: { proje, fav, not, gecmis: [{ tarih, tur: "toprope"|"lider", stil: "dusme"|"temiz"|"flash"|"onsight" }] }
+// Ayrıca geçmişten türetilen: toprope / lider (o şekildeki en iyi çıkış), tarih (en son tırmanış)
+const STIL_SIRA = { dusme: 1, temiz: 2, flash: 3, onsight: 4 };
+function turet(k) {
+  const g = k.gecmis || [];
+  const enIyi = tur => g.filter(e => e.tur === tur).reduce((a, e) => !a || STIL_SIRA[e.stil] > STIL_SIRA[a] ? e.stil : a, "");
+  k.toprope = enIyi("toprope"); k.lider = enIyi("lider");
+  k.tarih = g.reduce((a, e) => (e.tarih || "") > a ? e.tarih : a, "");
+  return k;
+}
 function kayitYaz(id, kayit) {
-  const bosMu = !kayit.proje && !kayit.toprope && !kayit.lider && !kayit.not && !kayit.fav;
+  turet(kayit);
+  const bosMu = !kayit.proje && !(kayit.gecmis || []).length && !kayit.not && !kayit.fav;
   if (bosMu) delete DEFTER[id]; else DEFTER[id] = kayit;
   return defterKaydet();
 }
 
-// Kayıt: { proje, toprope, lider, tarih, not, fav }
-// toprope / lider değerleri: "" (yok), "dusme" (temiz değil), "temiz", "flash", "onsight"
-// Eski sürümden kalan kayıtları yeni düzene çevir
+// Eski sürümlerden kalan kayıtları yeni düzene çevir (hiçbir kayıt kaybolmaz)
 for (const [id, k] of Object.entries(DEFTER)) {
-  if (!("durum" in k)) continue;
-  const y = { proje: k.durum === "proje", toprope: "", lider: "", tarih: k.tarih || "", not: k.not || "", fav: !!k.fav };
-  if (k.durum === "toprope") y.toprope = k.temiz ? "temiz" : "dusme";
-  if (k.durum === "lider") y.lider = k.temiz ? "temiz" : "dusme";
-  if (k.durum === "flash" || k.durum === "onsight") y.lider = k.durum;
-  DEFTER[id] = y;
+  if ("durum" in k) {   // 1. sürüm: tek durum
+    const y = { proje: k.durum === "proje", toprope: "", lider: "", tarih: k.tarih || "", not: k.not || "", fav: !!k.fav };
+    if (k.durum === "toprope") y.toprope = k.temiz ? "temiz" : "dusme";
+    if (k.durum === "lider") y.lider = k.temiz ? "temiz" : "dusme";
+    if (k.durum === "flash" || k.durum === "onsight") y.lider = k.durum;
+    DEFTER[id] = k = y;
+  }
+  if (!Array.isArray(k.gecmis)) {   // 2. sürüm: top-rope ve lider tek tek → geçmişin ilk kayıtları
+    k.gecmis = [];
+    if (k.toprope) k.gecmis.push({ tarih: k.tarih || "", tur: "toprope", stil: k.toprope });
+    if (k.lider) k.gecmis.push({ tarih: k.tarih || "", tur: "lider", stil: k.lider });
+  }
+  turet(k);
 }
 
 const TEMIZ = ["temiz", "flash", "onsight"];
@@ -119,7 +144,7 @@ function rotaSatiri(r, sektorGoster = false) {
 }
 function fotoDugmesi(src, alt) {
   return `<button type="button" class="foto-dugme" data-foto="${esc(src)}" data-alt="${esc(alt)}">
-    <img src="${esc(src)}" alt="${esc(alt)}" loading="lazy"><span>Dokun, büyüt</span></button>`;
+    <img src="${esc(src)}" alt="${esc(alt)}" loading="lazy"><span>${TOPO_NOKTALAR[src] ? "Büyüt, numaraya dokun" : "Dokun, büyüt"}</span></button>`;
 }
 function derecAraligi(s) {
   const v = s.rotalar.filter(r => deger(r.fr) !== null && r.uiaa).sort((a, b) => deger(a.fr) - deger(b.fr));
@@ -257,16 +282,11 @@ function sayfaRota(sektorId, sira) {
   if (!r) return sayfaYok();
   aktifSayfa = "rota";
   document.title = r.isim + " · Balıkesir Kaya Tırmanış Rehberi";
-  const k = { proje: false, toprope: "", lider: "", tarih: "", not: "", fav: false, ...(kayitAl(r.id) || {}) };
+  const eski = kayitAl(r.id) || {};
+  const k = { proje: false, toprope: "", lider: "", tarih: "", not: "", fav: false, ...eski, gecmis: [...(eski.gecmis || [])] };
   const ust = r.uiaa || r.fr;
   const buyuk = !ust ? `<b>?</b><span>Derece yok</span>`
     : `<b class="${ust.length > 4 ? "uzun" : ""}">${esc(ust)}</b>${r.uiaa && r.fr ? `<span>${esc(r.fr)}</span>` : ""}`;
-  const stilSatiri = (tur, ad, altlar) => `
-    <div class="stil" data-tur="${tur}">
-      <button type="button" class="stil-ana" aria-pressed="${!!k[tur]}">${ad}</button>
-      <div class="stil-alt" role="group" aria-label="${ad} nasıl">${altlar.map(([d, a]) =>
-        `<button type="button" data-stil="${d}" aria-pressed="${k[tur] === d}">${a}</button>`).join("")}</div>
-    </div>`;
   ekran.innerHTML = `${bar("#/sektor/" + s.id, `${s.ad} · ${r.no} numara`, r.isim,
       `<button type="button" class="ikon-dugme" id="fav" aria-pressed="${k.fav}" aria-label="Favori">${IKON.yildiz}</button>`)}
     <div class="kunye">
@@ -287,10 +307,24 @@ function sayfaRota(sektorId, sira) {
     </section>` : ""}
     <section class="defter" aria-labelledby="defter-baslik">
       <h2 id="defter-baslik">Defterim <span class="kaydedildi" id="kaydedildi" aria-live="polite"></span></h2>
-      ${stilSatiri("toprope", "Top-rope", [["temiz", "Temiz"], ["flash", "Flash"], ["onsight", "Onsight"]])}
-      ${stilSatiri("lider", "Lider", [["temiz", "Redpoint"], ["flash", "Flash"], ["onsight", "Onsight"]])}
+      <p class="en-iyi" id="en-iyi"></p>
+      <div class="ekle" role="group" aria-labelledby="ekle-baslik">
+        <p class="etiket" id="ekle-baslik">Tırmanış ekle</p>
+        <div class="secim" role="radiogroup" aria-label="Şekil">
+          <button type="button" role="radio" data-tur="toprope" aria-checked="false">Top-rope</button>
+          <button type="button" role="radio" data-tur="lider" aria-checked="false">Lider</button>
+        </div>
+        <div class="secim dort" role="radiogroup" aria-label="Sonuç">
+          <button type="button" role="radio" data-stil="dusme" aria-checked="true">Düşerek</button>
+          <button type="button" role="radio" data-stil="temiz" aria-checked="false">Temiz</button>
+          <button type="button" role="radio" data-stil="flash" aria-checked="false">Flash</button>
+          <button type="button" role="radio" data-stil="onsight" aria-checked="false">Onsight</button>
+        </div>
+        <div class="satir"><label for="tarih">Tarih</label><input type="date" class="tarih" id="tarih" value="${bugun()}" max="${bugun()}"></div>
+        <button type="button" class="dugme ana" id="ekle" disabled>Önce Top-rope ya da Lider seç</button>
+      </div>
+      <div id="gecmis"></div>
       <div class="stil"><button type="button" class="stil-ana" id="proje" aria-pressed="${k.proje}">Proje</button></div>
-      <div class="satir"><label for="tarih">Tarih</label><input type="date" class="tarih" id="tarih" value="${esc(k.tarih)}" max="${bugun()}"></div>
       <label class="not"><span>Not</span><textarea id="not" rows="4">${esc(k.not)}</textarea></label>
       <button type="button" class="sil" id="sil" ${kayitAl(r.id) ? "" : "hidden"}>Bu rotanın kaydını sil</button>
     </section>`;
@@ -299,28 +333,52 @@ function sayfaRota(sektorId, sira) {
   const yaz = (mesaj = "Kaydedildi") => {
     if (kayitYaz(r.id, k)) { $("#kaydedildi").textContent = mesaj; $("#sil").hidden = !kayitAl(r.id); }
   };
-  const tarihVer = () => { if ((k.toprope || k.lider || k.proje) && !k.tarih) { k.tarih = bugun(); $("#tarih").value = k.tarih; } };
-  const tazele = () => $$(".stil[data-tur]").forEach(el => {
-    const tur = el.dataset.tur;
-    $(".stil-ana", el).setAttribute("aria-pressed", String(!!k[tur]));
-    $$("[data-stil]", el).forEach(b => b.setAttribute("aria-pressed", String(k[tur] === b.dataset.stil)));
-  });
-  $$(".stil[data-tur]").forEach(el => {
-    const tur = el.dataset.tur;
-    $(".stil-ana", el).onclick = () => { k[tur] = k[tur] ? "" : "dusme"; tarihVer(); tazele(); yaz(); };
-    $$("[data-stil]", el).forEach(b => b.onclick = () => {
-      k[tur] = k[tur] === b.dataset.stil ? "dusme" : b.dataset.stil;   // seçiliye tekrar dokununca "temiz değil"e döner
-      tarihVer(); tazele(); yaz();
+  // Tırmanış ekleme formu
+  const form = { tur: "", stil: "dusme" };
+  const stilAd = (tur, stil) => stil === "dusme" ? "Düşerek" : stil === "temiz" ? (tur === "lider" ? "Redpoint" : "Temiz") : stil === "flash" ? "Flash" : "Onsight";
+  const formTazele = () => {
+    $$("[data-tur]", ekran).forEach(b => b.setAttribute("aria-checked", String(b.dataset.tur === form.tur)));
+    $$("[data-stil]", ekran).forEach(b => {
+      b.setAttribute("aria-checked", String(b.dataset.stil === form.stil));
+      if (b.dataset.stil === "temiz") b.textContent = form.tur === "lider" ? "Redpoint" : "Temiz";
     });
-  });
-  $("#proje").onclick = e => { k.proje = !k.proje; e.currentTarget.setAttribute("aria-pressed", k.proje); tarihVer(); yaz(); };
-  $("#tarih").onchange = e => { k.tarih = e.target.value; yaz(); };
+    const ekle = $("#ekle");
+    ekle.disabled = !form.tur;
+    ekle.textContent = form.tur ? `Ekle: ${form.tur === "lider" ? "Lider" : "Top-rope"} · ${stilAd(form.tur, form.stil)}` : "Önce Top-rope ya da Lider seç";
+  };
+  const gecmisTazele = () => {
+    turet(k);
+    const enIyi = [k.lider && (k.lider === "dusme" ? "Lider" : LIDER_AD[k.lider] + " (lider)"), k.toprope && TOPROPE_AD[k.toprope]].filter(Boolean);
+    $("#en-iyi").innerHTML = k.gecmis.length
+      ? `En iyi: <b>${enIyi.map(esc).join(" · ")}</b> <span>${k.gecmis.length} tırmanış</span>`
+      : "Henüz tırmanış kaydın yok.";
+    const sirali = k.gecmis.map((e, i) => [e, i]).sort((a, b) => (b[0].tarih || "").localeCompare(a[0].tarih || "") || b[1] - a[1]);
+    $("#gecmis").innerHTML = k.gecmis.length ? `<p class="etiket">Geçmiş</p><ol class="gecmis">${sirali.map(([e, i]) => `
+      <li><span class="g-tarih">${e.tarih ? esc(new Date(e.tarih + "T12:00").toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" })) : "Tarihsiz"}</span>
+        <span class="g-ne">${e.tur === "lider" ? "Lider" : "Top-rope"} · <b class="${e.stil === "dusme" ? "" : "temiz"}">${stilAd(e.tur, e.stil)}</b></span>
+        <button type="button" class="g-sil" data-sil="${i}" aria-label="Bu tırmanışı sil">×</button></li>`).join("")}</ol>` : "";
+  };
+  $$("[data-tur]", ekran).forEach(b => b.onclick = () => { form.tur = b.dataset.tur; formTazele(); });
+  $$("[data-stil]", ekran).forEach(b => b.onclick = () => { form.stil = b.dataset.stil; formTazele(); });
+  $("#ekle").onclick = () => {
+    if (!form.tur) return;
+    k.gecmis.push({ tarih: $("#tarih").value || "", tur: form.tur, stil: form.stil });
+    yaz("Tırmanış eklendi"); gecmisTazele();
+    form.tur = ""; form.stil = "dusme"; formTazele();
+  };
+  $("#gecmis").onclick = e => {
+    const b = e.target.closest("[data-sil]"); if (!b) return;
+    if (!confirm("Bu tırmanış kaydı silinsin mi?")) return;
+    k.gecmis.splice(+b.dataset.sil, 1); yaz("Silindi"); gecmisTazele();
+  };
+  formTazele(); gecmisTazele();
+  $("#proje").onclick = e => { k.proje = !k.proje; e.currentTarget.setAttribute("aria-pressed", k.proje); yaz(); };
   let zaman;
   $("#not").oninput = e => { k.not = e.target.value; $("#kaydedildi").textContent = "Yazılıyor…"; clearTimeout(zaman); zaman = setTimeout(() => yaz(), 500); };
   $("#not").onblur = () => { clearTimeout(zaman); yaz(); };
   $("#fav").onclick = e => { k.fav = !k.fav; e.currentTarget.setAttribute("aria-pressed", k.fav); yaz(k.fav ? "Favorilere eklendi" : "Favorilerden çıkarıldı"); };
   $("#sil").onclick = () => {
-    if (!confirm("Bu rotadaki kayıt, not ve tarih silinsin mi?")) return;
+    if (!confirm("Bu rotadaki bütün kayıtlar (geçmiş, proje, not, favori) silinsin mi?")) return;
     delete DEFTER[r.id]; defterKaydet(); bildir("Kayıt silindi"); sayfaRota(sektorId, sira);
   };
 }
@@ -328,6 +386,16 @@ function sayfaRota(sektorId, sira) {
 // Defterim (tasarım B): sayılar, derece piramidi, bölge ilerlemesi, sekmeli ve aranabilir kayıt listesi
 let defterSekme = "tirmandiklarim";
 let defterArama = "";
+let defterFiltre = "hepsi";
+// Tırmandıklarım filtresi: geçmişte o şekilde en az bir tırmanış varsa rota listelenir
+const DEFTER_FILTRE = [
+  ["hepsi", "Hepsi", () => true],
+  ["lider", "Lider", g => g.some(e => e.tur === "lider")],
+  ["toprope", "Top-rope", g => g.some(e => e.tur === "toprope")],
+  ["redpoint", "Redpoint", g => g.some(e => e.tur === "lider" && e.stil === "temiz")],
+  ["flash", "Flash", g => g.some(e => e.stil === "flash")],
+  ["onsight", "Onsight", g => g.some(e => e.stil === "onsight")],
+];
 const kucukAy = t => new Date(t + "T12:00").toLocaleDateString("tr-TR", { month: "short" });
 const ayBaslik = t => { const s = new Date(t + "T12:00").toLocaleDateString("tr-TR", { month: "long", year: "numeric" }); return s.charAt(0).toLocaleUpperCase("tr") + s.slice(1); };
 const temizMi = k => tamamlandi(k) || topropeTemiz(k);
@@ -377,6 +445,7 @@ function sayfaDefter() {
     <div class="segment" role="group" aria-label="Liste">${[["tirmandiklarim", "Tırmandıklarım"], ["projeler", "Projeler"], ["favoriler", "Favoriler"]].map(([d, a]) =>
       `<button type="button" data-defter-sekme="${d}" aria-pressed="${defterSekme === d}">${a}</button>`).join("")}</div>
     <label class="arama defter-arama">${IKON.ara}<span class="gizli">Defterde ara</span><input type="search" id="defter-ara" placeholder="Rota ya da sektör adı ara" value="${esc(defterArama)}" autocomplete="off" enterkeyhint="search"></label>
+    <div class="filtre defter-filtre" id="defter-filtre" role="group" aria-label="Tırmanış şekli"></div>
     <div id="defter-liste"></div>
     <details class="yedek">
       <summary><span><b>Yedekleme</b><small>${(() => { let t = ""; try { t = localStorage.getItem("kaya-son-yedek") || ""; } catch {} return t ? "Son yedek: " + new Date(t).toLocaleDateString("tr-TR") : "Son yedek: hiç alınmadı"; })()}</small></span></summary>
@@ -429,6 +498,18 @@ function defterListe() {
     if (defterSekme === "projeler") return !!x.proje;
     return !!x.fav;
   });
+  // Şekil filtreleri (sadece Tırmandıklarım'da), her birinde kaç rota olduğu yazar
+  const filtreKap = $("#defter-filtre");
+  filtreKap.hidden = defterSekme !== "tirmandiklarim";
+  if (defterSekme === "tirmandiklarim") {
+    filtreKap.innerHTML = DEFTER_FILTRE.map(([d, a, f]) => {
+      const n = liste.filter(r => f(k(r).gecmis || [])).length;
+      return `<button type="button" data-defter-filtre="${d}" aria-pressed="${defterFiltre === d}" ${n || d === "hepsi" ? "" : "disabled"}>${a} <small>${n}</small></button>`;
+    }).join("");
+    filtreKap.onclick = e => { const b = e.target.closest("[data-defter-filtre]"); if (!b) return; defterFiltre = b.dataset.defterFiltre; defterListe(); };
+    const f = DEFTER_FILTRE.find(x => x[0] === defterFiltre)[2];
+    liste = liste.filter(r => f(k(r).gecmis || []));
+  }
   const toplam = liste.length;
   if (q) liste = liste.filter(r => kucuk(r.isim).includes(q) || kucuk(r.sektor.ad).includes(q) || kucuk(r.sektor.bolge.ad).includes(q));
   // En yeni tarih üstte; tarihsizler en sonda
@@ -446,7 +527,7 @@ function defterListe() {
     if (!q && ay !== sonAy) { html += `<p class="ay">${esc(ay)}</p>`; sonAy = ay; }
     html += `<a class="kayit" href="#/rota/${r.sektor.id}/${r.sira}">
       <div class="tarih-kutu">${t ? `<b>${+t.slice(8, 10)}</b><small>${esc(kucukAy(t))}</small>` : `<small>—</small>`}</div>
-      <div class="ad">${esc(r.isim)}<small>${esc(r.sektor.ad)} · ${esc(r.no)} numara</small></div>
+      <div class="ad">${esc(r.isim)}<small>${esc(r.sektor.ad)} · ${esc(r.no)} numara${(k(r).gecmis || []).length > 1 ? ` · ${k(r).gecmis.length} tırmanış` : ""}</small></div>
       ${durumRozet(r)}${dereceRozet(r)}
     </a>`;
   }
@@ -622,7 +703,8 @@ document.addEventListener("click", e => {
 });
 
 /* ---------- Fotoğraf büyütme ---------- */
-const fotoKutu = $("#foto"), fotoImg = $("#foto img"), fotoKaydir = $(".foto-kaydir");
+const fotoKutu = $("#foto"), fotoImg = $("#foto img"), fotoKaydir = $(".foto-kaydir"), fotoIc = $(".foto-ic");
+const fotoNoktalar = $(".foto-noktalar"), fotoSecici = $(".foto-secici"), fotoIpucu = $(".foto-ipucu");
 const ZOOM = [1, 1.6, 2.5, 4];
 let zoom = 0, fotoAcik = false, odakOnce = null;
 function zoomUygula(yeni, merkez) {
@@ -630,16 +712,45 @@ function zoomUygula(yeni, merkez) {
   const oran = ZOOM[zoom] / eski;
   const cx = merkez ? merkez[0] : fotoKaydir.clientWidth / 2, cy = merkez ? merkez[1] : fotoKaydir.clientHeight / 2;
   const sx = fotoKaydir.scrollLeft, sy = fotoKaydir.scrollTop;
-  fotoImg.style.width = ZOOM[zoom] * 100 + "%";
+  fotoIc.style.width = ZOOM[zoom] * 100 + "%";
   fotoKaydir.scrollLeft = (sx + cx) * oran - cx; fotoKaydir.scrollTop = (sy + cy) * oran - cy;
 }
 function fotoAc(src, alt) {
   odakOnce = document.activeElement;
-  fotoImg.src = src; fotoImg.alt = alt || ""; zoom = 0; fotoImg.style.width = "100%";
+  fotoImg.src = src; fotoImg.alt = alt || ""; zoom = 0; fotoIc.style.width = "100%";
+  // Topo ise numara daireleri dokunulabilir olur (genişlik: dairenin çapı, resim genişliğine göre)
+  const noktalar = TOPO_NOKTALAR[src] || [];
+  fotoNoktalar.innerHTML = noktalar.map((n, i) => `<button type="button" class="topo-nokta" data-nokta="${i}"
+    style="left:${n.x}%;top:${n.y}%;width:${Math.max(n.c * 0.705 * 1.5, 1.6)}%"
+    aria-label="${esc(n.rotalar.map(r => `${r.sektor.ad} ${r.no} numara: ${r.isim}`).join(", "))}"></button>`).join("");
+  fotoNoktalar.dataset.src = src;
+  fotoIpucu.hidden = !noktalar.length; fotoSecici.hidden = true;
   fotoKutu.hidden = false; fotoAcik = true; document.body.style.overflow = "hidden";
   history.pushState({ foto: true }, "");
   $(".foto-kapat").focus();
 }
+// Fotoğraftan bir rotaya git: önce büyütme ekranı kapanır (geri tuşu düzgün çalışsın), sonra rota açılır
+function fotodanRotaya(r) {
+  const hedef = `#/rota/${r.sektor.id}/${r.sira}`;
+  if (history.state?.foto) { addEventListener("popstate", () => { location.hash = hedef; }, { once: true }); fotoKapat(true); }
+  else { fotoKapat(false); location.hash = hedef; }
+}
+fotoNoktalar.addEventListener("click", e => {
+  const b = e.target.closest("[data-nokta]"); if (!b) return;
+  const n = TOPO_NOKTALAR[fotoNoktalar.dataset.src][+b.dataset.nokta];
+  if (n.rotalar.length === 1) return fotodanRotaya(n.rotalar[0]);
+  // aynı dairede birden çok rota: seçtir
+  fotoSecici.innerHTML = `<p>Bu dairede ${n.rotalar.length} rota var</p>${n.rotalar.map((r, i) =>
+    `<button type="button" data-secim="${i}"><b>${esc(r.no)}</b> ${esc(r.isim)} <span>${esc(r.uiaa || r.fr || "")}</span></button>`).join("")}
+    <button type="button" class="vazgec" data-secim="-1">Vazgeç</button>`;
+  fotoSecici.hidden = false;
+  fotoSecici.onclick = ev => {
+    const s = ev.target.closest("[data-secim]"); if (!s) return;
+    fotoSecici.hidden = true;
+    if (+s.dataset.secim >= 0) fotodanRotaya(n.rotalar[+s.dataset.secim]);
+  };
+  $("button", fotoSecici).focus();
+});
 function fotoKapat(geriGit = true) {
   if (!fotoAcik) return;
   fotoAcik = false; fotoKutu.hidden = true; document.body.style.overflow = "";
