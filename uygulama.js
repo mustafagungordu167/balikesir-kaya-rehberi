@@ -757,7 +757,10 @@ fotoKaydir.addEventListener("pointercancel", parmakBirak);
 
 function fotoAc(src, alt, vurgu) {
   odakOnce = document.activeElement;
+  // önceki fotoğraf bir an görünmesin: yenisi hazır olunca belirir
+  fotoIc.style.opacity = 0;
   fotoImg.src = src; fotoImg.alt = alt || ""; olcek = 1; fotoIc.style.width = "100%";
+  fotoImg.decode().catch(() => {}).then(() => { fotoIc.style.opacity = 1; });
   // Topo ise numara daireleri dokunulabilir olur (genişlik: dairenin çapı, resim genişliğine göre)
   const noktalar = TOPO_NOKTALAR[src] || [];
   const [vx, vy] = (vurgu || "").split(",").map(Number);
