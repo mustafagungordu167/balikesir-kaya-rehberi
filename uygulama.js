@@ -176,7 +176,7 @@ function sayfaAna() {
   aktifSayfa = "ana";
   document.title = "Balıkesir Kaya Tırmanış Rehberi";
   ekran.innerHTML = `
-    <header class="ust"><h1 class="logo">Balıkesir<br>Kaya Tırmanış<br>Rehberi</h1><p class="alt">2026</p></header>
+    <header class="ust"><h1 class="logo">Balıkesir<br>Kaya Tırmanış<br>Rehberi</h1><p class="alt">2026</p>${temaDugmesi()}</header>
     <label class="arama">${IKON.ara}<span class="gizli">Ara</span><input type="search" id="ara" placeholder="Rota ya da sektör ara" value="${esc(aramaMetni)}" autocomplete="off" enterkeyhint="search"></label>
     <div id="ana-icerik"></div>`;
   anaIcerik();
@@ -705,10 +705,31 @@ addEventListener("hashchange", () => {
   if (!ayniSayfa) { kaydirmaGeriGetir(kaydirma[location.hash] || 0); ekran.focus({ preventScroll: true }); }
 });
 
+/* ---------- Açık / koyu tema: telefonun ayarına uyar; düğmeyle seçilirse o hatırlanır ---------- */
+const etkinTema = () => document.documentElement.dataset.tema || (matchMedia("(prefers-color-scheme: light)").matches ? "acik" : "koyu");
+const GUNES = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>';
+const AY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+function temaDugmesi() {
+  const koyu = etkinTema() === "koyu";
+  return `<button type="button" class="tema-dugme" data-tema-degistir aria-label="${koyu ? "Açık temaya geç" : "Koyu temaya geç"}">${koyu ? GUNES : AY}</button>`;
+}
+function temaRengi() {
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue("--zemin").trim();
+}
+temaRengi();
+
 /* ---------- Ortak tıklamalar ---------- */
 document.addEventListener("click", e => {
   const f = e.target.closest("[data-foto]");
   if (f) { fotoAc(f.dataset.foto, f.dataset.alt, f.dataset.vurgu); return; }
+  if (e.target.closest("[data-tema-degistir]")) {
+    const yeni = etkinTema() === "koyu" ? "acik" : "koyu";
+    document.documentElement.dataset.tema = yeni;
+    try { localStorage.setItem("kaya-tema", yeni); } catch {}
+    temaRengi();
+    const b = e.target.closest("[data-tema-degistir]"); b.outerHTML = temaDugmesi();
+    return;
+  }
   if (e.target.closest("[data-ipucu-kapat]")) { try { localStorage.setItem("kaya-ipucu-kapali", "1"); } catch {} goster(); return; }
   if (e.target.closest("[data-kur]") && kurulumOlayi) { kurulumOlayi.prompt(); kurulumOlayi.userChoice.finally(() => { kurulumOlayi = null; goster(); }); }
 });
