@@ -156,6 +156,7 @@ function derecAraligi(s) {
 
 /* ---------- iPhone / kurulum ipucu ---------- */
 const iOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const android = /android/i.test(navigator.userAgent);
 const kurulu = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 let kurulumOlayi = null;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); kurulumOlayi = e; if (aktifSayfa === "ana") goster(); });
@@ -163,6 +164,8 @@ function ipucuKapaliMi() { try { return localStorage.getItem("kaya-ipucu-kapali"
 function kurulumIpucu() {
   if (kurulu) return "";
   if (iOS && !ipucuKapaliMi()) return `<div class="ipucu"><p><b>iPhone'da kayıtların silinmesin.</b> Alttaki Paylaş düğmesine dokun, sonra "Ana Ekrana Ekle"yi seç. Uygulamayı hep ana ekrandaki simgeden aç.</p><button type="button" class="kapat" data-ipucu-kapat>Tamam, anladım</button></div>`;
+  if (android && !ipucuKapaliMi()) return `<div class="ipucu"><p><b>Uygulamayı telefonuna yükle.</b> Ana ekrandaki simgeden tek dokunuşla açılır, internet yokken de çalışır.${kurulumOlayi ? "" : ` Tarayıcının sağ üstündeki üç noktaya dokun, "Ana ekrana ekle"yi ya da "Uygulamayı yükle"yi seç.`}</p>
+    ${kurulumOlayi ? `<button type="button" class="dugme ana" data-kur>Uygulamayı yükle</button>` : ""}<button type="button" class="kapat" data-ipucu-kapat>Tamam, anladım</button></div>`;
   if (kurulumOlayi) return `<div class="dugmeler"><button type="button" class="dugme ana" data-kur>Uygulamayı telefona yükle</button></div>`;
   return "";
 }
