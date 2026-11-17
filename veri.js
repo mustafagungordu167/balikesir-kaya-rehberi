@@ -2260,6 +2260,7 @@ const HIKAYELER_BASLIK = "SEKTÖR İSİMLERİ VE BALIKESİRİN DEĞERLERİ";
 const HIKAYELER = [
  {
   "baslik": "Kurtdereli Sektörü",
+  "resim": "img/hikaye-kurtdereli.jpg",
   "sektorler": [
    "kurtdereli"
   ],
@@ -2268,6 +2269,7 @@ const HIKAYELER = [
  },
  {
   "baslik": "Koca Seyit Sektörü",
+  "resim": "img/hikaye-kocaseyit.jpg",
   "sektorler": [
    "kocaseyit"
   ],
@@ -2284,6 +2286,7 @@ const HIKAYELER = [
  },
  {
   "baslik": "Höşmerim Sektörü",
+  "resim": "img/hikaye-hosmerim.jpg",
   "sektorler": [
    "hosmerim-sol",
    "hosmerim-sag"
@@ -2293,6 +2296,7 @@ const HIKAYELER = [
  },
  {
   "baslik": "Yağcı Bedir Sektörü",
+  "resim": "img/hikaye-yagci-bedir.jpg",
   "sektorler": [
    "yagci-bedir"
   ],
@@ -2301,6 +2305,7 @@ const HIKAYELER = [
  },
  {
   "baslik": "Tülütabak Sektörü",
+  "resim": "img/hikaye-tulutabak.jpg",
   "sektorler": [
    "tulutabak"
   ],

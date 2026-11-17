@@ -145,7 +145,7 @@ function rotaSatiri(r, sektorGoster = false) {
 }
 function fotoDugmesi(src, alt) {
   return `<button type="button" class="foto-dugme" data-foto="${esc(src)}" data-alt="${esc(alt)}">
-    <img src="${esc(src)}" alt="${esc(alt)}" loading="lazy"><span>${TOPO_NOKTALAR[src] ? "Büyüt, numaraya dokun" : "Dokun, büyüt"}</span></button>`;
+    <img src="${esc(src)}" alt="${esc(alt)}" loading="lazy">${TOPO_NOKTALAR[src] ? `<span class="topo-etiket">Dokun, numaradan rotayı aç</span>` : "<span>Dokun, büyüt</span>"}</button>`;
 }
 function derecAraligi(s) {
   const v = s.rotalar.filter(r => deger(r.fr) !== null && r.uiaa).sort((a, b) => deger(a.fr) - deger(b.fr));
@@ -210,7 +210,6 @@ function anaIcerik() {
     }).join("")}</ul>
     <ul class="liste">
       <li><a class="liste-oge" href="#/hikayeler"><span class="ad">Sektör isimleri ve Balıkesirin değerleri<small>Rehberin 23. ve 24. sayfaları</small></span><span class="ok">${IKON.geri}</span></a></li>
-      <li><a class="liste-oge" href="#/kapak"><span class="ad">Rehberin kapağı<small>Balıkesir Kaya Tırmanış Rehberi</small></span><span class="ok">${IKON.geri}</span></a></li>
     </ul>`;
 }
 
@@ -264,7 +263,7 @@ function sayfaSektor(id) {
   ekran.innerHTML = `${bar("#/bolge/" + s.bolge.id, s.bolge.ad, s.ad)}
     <div class="fotolar">${s.foto.map((src, i) => fotoDugmesi(src, `${s.ad} sektörü fotoğrafı${s.foto.length > 1 ? " " + (i + 1) : ""}`)).join("")}</div>
     ${s.not ? `<p class="not-kutu">${esc(s.not)}</p>` : ""}
-    ${(h => h ? `<details class="hikaye"><summary>İsmin hikâyesi</summary><h3>${esc(h.baslik)}</h3><p class="metin">${esc(h.metin)}</p><p class="kaynak">Rehber, ${h.sayfa}. sayfa</p></details>` : "")(HIKAYELER.find(h => h.sektorler.includes(s.id)))}
+    ${(h => h ? `<details class="hikaye"><summary>İsmin hikâyesi</summary><h3>${esc(h.baslik)}</h3>${h.resim ? `<img class="hikaye-resim" src="${h.resim}" alt="">` : ""}<p class="metin">${esc(h.metin)}</p><p class="kaynak">Rehber, ${h.sayfa}. sayfa</p></details>` : "")(HIKAYELER.find(h => h.sektorler.includes(s.id)))}
     <div class="filtre" role="group" aria-label="Derece filtresi">${secenekler.filter(([k]) => varMi(k)).map(([k, a]) =>
       `<button type="button" data-filtre="${k}" aria-pressed="${k === f}">${a}</button>`).join("")}</div>
     ${liste.length ? `<ol class="rotalar">${liste.map(r => rotaSatiri(r)).join("")}</ol>` : `<p class="bos">Bu derecede rota yok.</p>`}`;
@@ -645,11 +644,6 @@ function sayfaAcil() {
     <div class="kunye-alt"><p>Yazan: Serhat ALKIVILCIM</p><p>Fotoğraf: Serhat ALKIVILCIM, Murat ALAN</p><p>Tasarım: Sinan ŞAŞMAZ</p><p class="uygulama-kunye">Uygulama: Mustafa Güngördü</p></div>`;
 }
 
-function sayfaResimler(baslik, resimler, geri = "#/") {
-  aktifSayfa = "resim";
-  document.title = baslik + " · Balıkesir Kaya Tırmanış Rehberi";
-  ekran.innerHTML = `${bar(geri, "Rehber", baslik)}<div class="fotolar">${resimler.map(([s, a]) => fotoDugmesi(s, a)).join("")}</div>`;
-}
 
 
 function sayfaHikayeler() {
@@ -657,11 +651,9 @@ function sayfaHikayeler() {
   document.title = "Sektör isimleri · Balıkesir Kaya Tırmanış Rehberi";
   ekran.innerHTML = `${bar("#/", "Rehber, 23. ve 24. sayfa", HIKAYELER_BASLIK)}
     ${HIKAYELER.map(h => `<section class="metin-kutu hikaye-bolum">
-      <h2>${esc(h.baslik)}</h2><p class="metin">${esc(h.metin)}</p>
+      <h2>${esc(h.baslik)}</h2>${h.resim ? `<img class="hikaye-resim" src="${h.resim}" alt="">` : ""}<p class="metin">${esc(h.metin)}</p>
       <p class="kaynak">${h.sektorler.map(id => `<a href="#/sektor/${id}">${esc(sektorBul(id).ad)} sektörüne git</a>`).join(" · ")}</p>
-    </section>`).join("")}
-    <h2 class="bolum-baslik">Rehberdeki sayfalar</h2>
-    <div class="fotolar">${fotoDugmesi("img/s23.jpg", "Rehber sayfa 23")}${fotoDugmesi("img/s24.jpg", "Rehber sayfa 24")}</div>`;
+    </section>`).join("")}`;
 }
 
 function sayfaYok() {
@@ -689,7 +681,6 @@ function goster() {
     case "dereceler": case "sozluk": sayfaDereceler(); break;
     case "acil": sayfaAcil(); break;
     case "hikayeler": sayfaHikayeler(); break;
-    case "kapak": sayfaResimler("Rehberin kapağı", [["img/s01.jpg", "Balıkesir Kaya Tırmanış Rehberi kapağı"]]); break;
     default: sayfaYok();
   }
 }
