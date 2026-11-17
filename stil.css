@@ -325,6 +325,13 @@ img { max-width: 100%; display: block; }
 .yedek summary small { display: block; color: var(--soluk); font-size: 13px; }
 .yedek p { padding: 0 16px; color: var(--soluk); font-size: 14px; }
 .yedek .dugmeler { padding: 10px 16px 16px; }
+.yedek-bilgi { margin: 10px 16px; padding: 12px 14px; background: var(--zemin); border-radius: var(--radius-kucuk); font-size: 14px; color: var(--soluk); }
+.yedek .yedek-bilgi p { padding: 0; margin-top: 8px; }
+.yedek .yedek-bilgi p:first-child { margin-top: 0; }
+.yedek-bilgi ul { list-style: disc; padding-left: 18px; margin-top: 4px; display: grid; gap: 4px; }
+.yedek-bilgi b { color: var(--murekkep); }
+.yedek-bilgi b.iyi { color: var(--b1); }
+.yedek-bilgi b.kotu { color: var(--kirmizi); }
 
 /* Derece dönüştürücü */
 .donusturucu { margin: 0 20px; }

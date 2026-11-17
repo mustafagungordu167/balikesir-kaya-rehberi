@@ -550,7 +550,18 @@ function defterIstatistik() {
     </section>
     <details class="yedek">
       <summary><span><b>Yedekleme</b><small>${sonYedek ? "Son yedek: " + new Date(sonYedek).toLocaleDateString("tr-TR") : "Son yedek: hiç alınmadı"}</small></span></summary>
-      <p>Kayıtların sadece bu telefonda durur. Telefonu değiştirmeden ya da sıfırlamadan önce yedeğini indir. Yeni telefonda "Yedekten geri yükle" ile geri getirirsin.</p>
+      <p>Kayıtların sadece bu telefonda, bu tarayıcının içinde durur. Bir yere gönderilmez.</p>
+      <div class="yedek-bilgi">
+        <p><b class="iyi">Silinmez</b></p>
+        <ul><li>Tarayıcıdan sadece <b>tarama geçmişini</b> silersen</li><li>Uygulama güncellenince</li><li>Telefonu kapatıp açınca</li></ul>
+        <p><b class="kotu">Silinir</b></p>
+        <ul><li>Tarayıcıdan <b>"Çerezler ve site verileri"</b>ni silersen (Chrome'da bu kutu genelde işaretli gelir)</li>
+          <li>Tarayıcının ya da uygulamanın <b>verilerini temizlersen</b> (Ayarlar › Uygulamalar)</li>
+          <li><b>Telefonu sıfırlarsan</b> ya da <b>telefon değiştirirsen</b></li>
+          <li>iPhone'da ana ekrandaki <b>simgeyi silersen</b></li></ul>
+        <p>Başka bir tarayıcıdan açarsan kayıtların orada görünmez; her tarayıcının deposu ayrıdır.</p>
+      </div>
+      <p>Bunlardan önce yedeğini indir. Yeni telefonda "Yedekten geri yükle" ile geri getirirsin.</p>
       <div class="dugmeler">
         <button type="button" class="dugme" id="yedek-al">${IKON.indir} Yedeği indir</button>
         <button type="button" class="dugme" id="yedek-yukle">${IKON.yukle} Yedekten geri yükle</button>
