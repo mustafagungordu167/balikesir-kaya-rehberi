@@ -831,6 +831,9 @@ function bildir(m) {
 /* ---------- Başlat ---------- */
 oncekiHash = location.hash;
 goster();
+// iPhone Safari touch-action'ı her zaman dinlemiyor
+document.addEventListener("gesturestart", e => e.preventDefault());
+
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   // Açılışta zaten bir sürüm çalışıyorsa, sonradan devreye giren her yeni sürüm = güncelleme.
   // İlk kurulumda (önceden sürüm yokken) şerit çıkmaz.
