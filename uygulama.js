@@ -593,8 +593,6 @@ function defterIstatistik() {
   };
 }
 
-// Rehberdeki rotalarda yan yana geçen UIAA – Fransız eşleşmeleri (rehberde yazdığı gibi)
-const ESLESMELER = [["IV+", "4b"], ["V-", "4+"], ["V", "5a"], ["V+", "5b"], ["VI-", "5c"], ["VI", "5c+"], ["VI+", "6a"], ["VII-", "6a+"], ["VII", "6b"], ["VII+", "6b+"], ["VIII-", "6c+"], ["VIII", "7a"], ["VIII+", "7a+"], ["VIII+/IX-", "7b"], ["IX-", "7b+"], ["IX / IX+", "7c+"], ["X-", "8a+"]];
 
 // Derece dönüştürücü: Vikipedi karşılaştırma tablosu (DERECE_TABLOSU, veri.js)
 const SISTEM_AD = {
@@ -628,12 +626,7 @@ function sayfaDereceler() {
       </div>
       <ul class="don-sonuc" id="don-sonuc" aria-live="polite">${donusturucuSonuc()}</ul>
       <p class="don-kaynak">Kaynak: <a href="${esc(DERECE_TABLOSU.adres)}" target="_blank" rel="noopener">Vikipedi, “Grade (climbing)” karşılaştırma tablosu</a> (RockFax 2021, theCrag 2023). Sistemler birebir örtüşmez; “—” tabloda o derecenin karşılığı yazmıyor demektir.</p>
-    </section>
-    <h2 class="bolum-baslik">Bu rehberdeki karşılıklar</h2>
-    <p class="bolum" style="color:var(--soluk);font-size:14px">Rehberdeki rotalarda yan yana yazılan UIAA ve Fransız dereceleri.</p>
-    <table class="tablo"><thead><tr><th>UIAA</th><th>Fransız</th></tr></thead><tbody>
-      ${ESLESMELER.map(([u, f]) => `<tr><td>${dereceRozet({ uiaa: u, fr: f })}</td><td>${esc(f)}</td></tr>`).join("")}
-    </tbody></table>`;
+    </section>`;
   $("#don-sistem").onchange = e => {
     donSistem = e.target.value;
     // aynı derece yeni sistemde de varsa korunur; yoksa ortadaki bir derece seçilir
