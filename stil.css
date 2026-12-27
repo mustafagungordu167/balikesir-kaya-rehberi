@@ -381,7 +381,8 @@ img { max-width: 100%; display: block; }
 .topo-nokta { pointer-events: auto; position: absolute; transform: translate(-50%, -50%); aspect-ratio: 1; border-radius: 50%; padding: 0; border: 2px solid rgba(242,194,48,0); background: transparent; }
 .topo-nokta:hover, .topo-nokta:active, .topo-nokta:focus-visible { border-color: #F2C230; background: rgba(242,194,48,.3); outline: none; }
 .topo-nokta.vurgulu { border: 3px solid #F2C230; box-shadow: 0 0 0 2px rgba(0,0,0,.7); animation: halka-nabiz 1.6s ease-out infinite; min-width: 22px; }
-.foto-ipucu { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 2; background: var(--vurgu); color: var(--vurgu-ust); font-size: 16px; font-weight: 800; padding: 12px 20px; border-radius: 99px; white-space: nowrap; pointer-events: none; box-shadow: 0 6px 20px rgba(0,0,0,.6); }
+.foto-carpi { position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); right: 10px; z-index: 4; width: 48px; height: 48px; border-radius: 50%; background: rgba(0,0,0,.75); border: 1px solid #666; color: #fff; font-size: 22px; }
+.foto-ipucu { position: absolute; top: calc(66px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 2; background: var(--vurgu); color: var(--vurgu-ust); font-size: 16px; font-weight: 800; padding: 12px 20px; border-radius: 99px; white-space: nowrap; pointer-events: none; box-shadow: 0 6px 20px rgba(0,0,0,.6); }
 .foto-ipucu[hidden] { display: none; }
 .foto-secici { position: absolute; left: 12px; right: 12px; bottom: calc(84px + var(--alt-bosluk)); z-index: 3; max-width: 520px; margin: 0 auto; display: grid; gap: 8px; padding: 14px; background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
 .foto-secici[hidden] { display: none; }

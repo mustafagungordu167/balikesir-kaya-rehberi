@@ -817,6 +817,7 @@ function fotoKapat(geriGit = true) {
 }
 $$("[data-zoom]").forEach(b => b.onclick = () => olcekUygula(+b.dataset.zoom > 0 ? olcek * 1.6 : olcek / 1.6));
 $(".foto-kapat").onclick = () => fotoKapat();
+$(".foto-carpi").onclick = () => fotoKapat();
 fotoImg.addEventListener("dblclick", e => olcekUygula(olcek > 1.05 ? 1 : 2.5, kutuNoktasi(e)));
 addEventListener("popstate", () => { if (fotoAcik) fotoKapat(false); });
 addEventListener("keydown", e => { if (e.key === "Escape" && fotoAcik) fotoKapat(); });
